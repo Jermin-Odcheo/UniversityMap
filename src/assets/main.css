@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+    margin: 0;
+  }
+}
+
+/* Leaflet overrides for modern minimalist map UI */
+.leaflet-container {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: #e2e8f0;
+}
+
+.dark .leaflet-container {
+  background: #0f172a;
+}
+
+/* Subtle dark theme filter for OpenStreetMap tiles while preserving street legibility */
+.dark .osm-dark-tiles {
+  filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(88%);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18), 0 4px 10px -4px rgba(15, 23, 42, 0.1);
+  padding: 0;
+  overflow: hidden;
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  min-width: 240px;
+}
+
+.leaflet-popup-close-button {
+  color: #64748b !important;
+  top: 8px !important;
+  right: 8px !important;
+}
+
+/* Custom marker cluster styles */
+.marker-cluster-uni {
+  background-clip: padding-box;
+  border-radius: 9999px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+
+.marker-cluster-uni-sm {
+  background-color: rgba(37, 99, 235, 0.88);
+  font-size: 12px;
+}
+
+.marker-cluster-uni-md {
+  background-color: rgba(29, 78, 216, 0.9);
+  font-size: 13px;
+}
+
+.marker-cluster-uni-lg {
+  background-color: rgba(30, 58, 138, 0.94);
+  font-size: 13px;
+}
+
+/* Clean custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.5);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.7);
+}
