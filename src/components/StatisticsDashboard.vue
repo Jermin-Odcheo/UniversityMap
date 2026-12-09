@@ -85,7 +85,6 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
           <span>Represented Countries</span>
-          <Globe2 class="h-4 w-4 text-indigo-500" />
         </div>
         <div class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
           {{ statistics.countriesCount.toLocaleString() }}
@@ -219,7 +218,7 @@ import {
   LinearScale,
   Tooltip
 } from 'chart.js';
-import { AlertCircle, CheckCircle2, Download, Globe2, GraduationCap, Map as MapIcon, MapPin } from 'lucide-vue-next';
+import { AlertCircle, CheckCircle2, Download, GraduationCap, Map as MapIcon, MapPin } from 'lucide-vue-next';
 import { useUniversities } from '../composables/useUniversities.js';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip, Legend);

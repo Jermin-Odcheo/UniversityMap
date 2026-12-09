@@ -5,14 +5,10 @@
     <div class="mx-auto flex h-14 max-w-full items-center justify-between gap-3 px-4 sm:px-6">
       <!-- Brand -->
       <router-link to="/" class="flex items-center gap-2.5 text-slate-900 dark:text-white">
-        <div
-          class="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/30"
-        >
-          <Globe2 class="h-5 w-5" />
-        </div>
+
         <div class="leading-tight">
-          <div class="text-sm font-bold tracking-tight sm:text-base">
-            Global University Explorer
+          <div class="text-blue-400 font-bold tracking-tight lg:text-lg">
+            UniMap
           </div>
           <div class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
             Hipo Dataset · Wikidata &amp; OpenStreetMap
@@ -100,7 +96,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { BarChart3, Compass, Globe2, Info, Map as MapIcon, Menu, Moon, Sun, X } from 'lucide-vue-next';
+import { BarChart3, Compass, Info, Map as MapIcon, Menu, Moon, Sun, X } from 'lucide-vue-next';
 
 defineProps({
   isDark: { type: Boolean, default: false },

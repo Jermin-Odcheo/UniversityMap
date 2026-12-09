@@ -11,5 +11,8 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 3500
+  },
+  server: {
+    allowedHosts: ['.trycloudflare.com']
   }
 });

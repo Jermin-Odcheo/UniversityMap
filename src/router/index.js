@@ -7,7 +7,7 @@ const routes = [
     path: '/',
     name: 'map',
     component: MapView,
-    meta: { title: 'Interactive Map — Global University Explorer' }
+    meta: { title: 'UniMap' }
   }
 ];
 
