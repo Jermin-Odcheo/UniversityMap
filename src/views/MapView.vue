@@ -95,7 +95,7 @@
       <!-- Desktop University Details Slide-Over Panel -->
       <div
         v-if="selectedUniversity"
-        class="pointer-events-auto absolute bottom-3 right-3 top-16 z-[420] hidden w-96 overflow-hidden rounded-2xl border border-slate-200 shadow-2xl md:block dark:border-slate-800"
+        class="map-details pointer-events-auto absolute bottom-3 right-3 top-16 z-[420] hidden w-96 overflow-hidden rounded-2xl border border-slate-200 shadow-2xl md:block dark:border-slate-800"
       >
         <UniversityDetails
           :university="selectedUniversity"
@@ -109,7 +109,7 @@
       <!-- Mobile Bottom Sheet for University Details -->
       <div
         v-if="selectedUniversity"
-        class="pointer-events-auto fixed inset-x-0 bottom-0 z-[450] max-h-[68vh] overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:hidden dark:border-slate-800 dark:bg-slate-900"
+        class="map-details pointer-events-auto fixed inset-x-0 bottom-0 z-[450] max-h-[68vh] overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:hidden dark:border-slate-800 dark:bg-slate-900"
       >
         <div class="mx-auto my-2 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700"></div>
         <div class="max-h-[calc(68vh-1.25rem)] overflow-y-auto">

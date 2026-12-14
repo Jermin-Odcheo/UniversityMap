@@ -25,26 +25,50 @@ export function getMarkerState(university) {
   return 'matched';
 }
 
+function placeParts(uni) {
+  return [uni.location?.city, uni['state-province'], uni.normalizedCountry || uni.country]
+    .map(value => typeof value === 'string' ? value.trim() : '');
+}
+
+export function markerPlace(records) {
+  const [first, ...others] = records;
+  const shared = placeParts(first);
+  for (const record of others) {
+    const parts = placeParts(record);
+    for (let i = 0; i < shared.length; i++) {
+      if (shared[i] !== parts[i]) shared[i] = '';
+    }
+  }
+  const [city, region, country] = shared;
+  if (country) {
+    const sameRegion = !records.some(u => u['state-province']) || region;
+    return [...new Set([sameRegion && city, region, country].filter(Boolean))].join(', ');
+  }
+  if (!others.length) return city || region || 'Location unavailable';
+  if (first.continent && first.continent !== 'Unknown' &&
+      others.every(u => u.continent === first.continent)) return first.continent;
+  return 'Multiple regions';
+}
+
+const icons = new Map();
+
 export function createUniversityMarkerIcon(university, isSelected = false) {
   const state = getMarkerState(university);
-  const colorMap = {
-    verified: '#10b981', // emerald-500
-    matched: '#2563eb',  // blue-600
-    uncertain: '#f59e0b' // amber-500
-  };
-  const fill = colorMap[state] || '#2563eb';
-  const size = isSelected ? 22 : 14;
-  const ring = isSelected
-    ? 'box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 3px 10px rgba(15, 23, 42, 0.35);'
-    : 'box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);';
-
-  return L.divIcon({
-    className: 'uni-custom-marker',
-    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${fill};border:2.5px solid #ffffff;${ring};transition:transform 0.15s ease;"></div>`,
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    popupAnchor: [0, -(size / 2 + 4)]
-  });
+  const key = state + isSelected;
+  if (!icons.has(key)) {
+    icons.set(key, L.divIcon({
+      className: `uni-custom-marker pin-${state}${isSelected ? ' pin-selected' : ''}`,
+      html: `<svg viewBox="0 0 32 38" aria-hidden="true">
+        <path d="M16 37C13 34 2 25 2 16a14 14 0 1 1 28 0c0 9-11 18-14 21Z"
+          fill="currentColor" stroke="white" stroke-width="2.5"/>
+        <path fill="white" d="M5 14l11-5 11 5-11 5zM10 18l6 2.7 6-2.7v4q-6 4-12 0zM25 15h1.5v6H25z"/>
+      </svg>`,
+      iconSize: [32, 38],
+      iconAnchor: [16, 37],
+      popupAnchor: [0, -37]
+    }));
+  }
+  return icons.get(key);
 }
 
 export function buildUniversityPopupHtml(university) {
@@ -55,7 +79,7 @@ export function buildUniversityPopupHtml(university) {
     uncertain: { label: 'Uncertain Match', bg: '#fef3c7', color: '#92400e' }
   }[state] || { label: 'Auto-Matched', bg: '#dbeafe', color: '#1e40af' };
 
-  const name = escapeHtml(university.name);
+  const name = escapeHtml(university.name || 'Unnamed university');
   const country = escapeHtml(university.normalizedCountry || university.country);
   const city = university.location?.city ? escapeHtml(university.location.city) : 'City unavailable';
   const campus = university.location?.campus ? escapeHtml(university.location.campus) : null;

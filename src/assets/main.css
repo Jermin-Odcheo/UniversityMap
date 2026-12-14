@@ -50,33 +50,62 @@
   right: 8px !important;
 }
 
-/* Custom marker cluster styles */
-.marker-cluster-uni {
-  background-clip: padding-box;
-  border-radius: 9999px;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
-  border: 2px solid rgba(255, 255, 255, 0.9);
+/* Animate the artwork inside Leaflet's positioned elements. */
+.pin-verified { color: #047857; }
+.pin-matched { color: #1d4ed8; }
+.pin-uncertain { color: #b45309; }
+
+.uni-custom-marker svg,
+.marker-cluster-uni span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(15 23 42 / 45%));
 }
 
-.marker-cluster-uni-sm {
-  background-color: rgba(37, 99, 235, 0.88);
-  font-size: 12px;
+.uni-custom-marker svg { transform-origin: bottom; }
+.uni-custom-marker.pin-selected svg {
+  transform: scale(1.28);
+  filter: drop-shadow(0 0 2px #172554) drop-shadow(0 3px 5px #60a5fa);
 }
 
-.marker-cluster-uni-md {
-  background-color: rgba(29, 78, 216, 0.9);
-  font-size: 13px;
+.marker-cluster-uni span {
+  place-items: center;
+  border-radius: 39%;
+  border: 2px solid white;
+  background: linear-gradient(145deg, var(--light), var(--deep));
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 16%);
+  font: 700 13px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: white;
 }
 
-.marker-cluster-uni-lg {
-  background-color: rgba(30, 58, 138, 0.94);
-  font-size: 13px;
+.marker-cluster-uni-sm { --light: #0284c7; --deep: #075985; }
+.marker-cluster-uni-md { --light: #2563eb; --deep: #1e40af; }
+.marker-cluster-uni-lg { --light: #4f46e5; --deep: #312e81; }
+.marker-cluster-uni-xl { --light: #3730a3; --deep: #0f172a; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .uni-custom-marker svg, .marker-cluster-uni span { transition: transform 160ms ease; }
+  .uni-custom-marker:not(.pin-selected):is(:hover, :focus-visible) svg,
+  .marker-cluster-uni:is(:hover, :focus-visible) span { transform: scale(1.13); }
 }
+
+.leaflet-container .leaflet-tooltip.uni-tip {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: max-content;
+  max-width: min(240px, 65vw);
+  color: white;
+  background: #0f172a;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font: 600 13px/1.4 system-ui, sans-serif;
+}
+.leaflet-tooltip.uni-tip::before { display: none; }
+.uni-tip small { display: block; color: #bfdbfe; font-size: 12px; font-weight: 400; }
 
 /* Clean custom scrollbars */
 ::-webkit-scrollbar {
@@ -95,4 +124,11 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.7);
+}
+
+/* Reserve space for the provider logo and attribution below the details panel. */
+.has-imagery ~ .map-details { bottom: 3rem; }
+.has-imagery .leaflet-control-attribution {
+  max-width: calc(100vw - 120px);
+  text-align: right;
 }

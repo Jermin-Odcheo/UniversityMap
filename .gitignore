@@ -4,3 +4,4 @@ dist
 *.local
 scripts/cache/*.tmp
 _hipo_tmp.json
+.env.local

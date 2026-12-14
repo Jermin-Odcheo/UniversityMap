@@ -10,6 +10,20 @@ An interactive web platform for discovering universities and higher education in
 - **Leaflet.js** & **Leaflet.markercluster** with **OpenStreetMap** tiles
 - **Chart.js** for live dataset statistics
 
+## Map layers
+
+Standard uses OpenStreetMap and works without a key. To enable Satellite and Hybrid,
+set `VITE_MAPTILER_KEY=your_browser_key` in the ignored project-root `.env.local`
+and restart Vite. For production, set the variable before building. Vite embeds this
+public key in the client bundle, so restrict it to your allowed origins in MapTiler Cloud.
+
+The layer picker uses [MapTiler raster maps](https://docs.maptiler.com/cloud/api/maps/)
+with 256px tiles. Leaflet usage is metered by requests. The free plan includes
+100,000 requests per month for noncommercial use. Check [current plans](https://www.maptiler.com/cloud/pricing/)
+before deploying commercially or at higher traffic. Keep the linked logo and credits
+visible per [MapTiler attribution guidance](https://docs.maptiler.com/guides/map-design/attribution/add-attribution/).
+Imagery errors return the map to Standard. Hover labels use local metadata only.
+
 ## Project Structure
 
 - `src/data/universities.json` – Original Hipo University Domains List records preserved verbatim
