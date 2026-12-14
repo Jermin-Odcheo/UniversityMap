@@ -2,6 +2,10 @@
 
 Production origin: **https://uni-map.dev**. This is a repository/build audit, not a live deployment certification. The public URL could not be retrieved by the research tool. No changes were deployed.
 
+Homepage layout update: the interactive map is now the first screen and starts loading immediately. A short crawlable introduction and continent links follow below the map. The longer distribution explanation, country comparisons and data-source information live in `/universities`, accessible from the map navbar’s University Directory link. Directory and profile maps continue to load on approach.
+
+Navigation fix: `/universities` now uses a dedicated Vue DirectoryView rather than MapView. It reuses generated directory HTML in production and renders the shared directory content in development or when a host falls back to the application shell. The directory index contains no map and does not load map data when its static HTML is available. Country, continent and institution pages retain their scoped maps. This fixes the two navbar links resolving to the same map view. A Vite/Vue server-rendering check confirmed distinct route resolution, directory headings/country links and navigation without map markup or the map dataset-loading screen. Native browser preview connections to both localhost and 127.0.0.1 timed out, so visual click-through verification remains unconfirmed.
+
 ## Architecture and original findings
 
 UniMap uses Vue 3, Vue Router history routing, Vite and Tailwind. The only route was `/`. There was no SSR or static generation, and the HTML contained an empty app container, a generic title, and no description, canonical, structured data, social metadata, robots.txt or sitemap. University data was imported on mount; important content depended on JavaScript and dataset loading. Leaflet was part of the eager application graph. Google Fonts added external rendering dependencies.
@@ -16,7 +20,7 @@ Existing uncommitted map, search, filtering, heatmap and style work was retained
 
 Current build: **552 canonical URLs**, including:
 
-- `/`: the requested homepage title, description and H1, a concise product introduction, continent links, dataset-based country comparisons, distribution and heatmap explanations, and sources.
+- `/`: the map first, the requested homepage title and description, followed by a short introduction, H1 and continent links below the map.
 - `/universities`: country and continent directory.
 - `/universities/{continent}`: six regions with country breakdowns, dataset counts and a scoped map.
 - `/universities/{country}`: 154 country/territory directories, with counts, mapped coverage, city-label coverage, listings, official websites and available profile links.

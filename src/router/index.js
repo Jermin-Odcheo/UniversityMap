@@ -8,7 +8,8 @@ const routes = [
     component: MapView,
     meta: { title: 'UniMap' }
   },
-  { path: '/universities/:region?', component: MapView },
+  { path: '/universities', name: 'directory', component: () => import('../views/DirectoryView.vue') },
+  { path: '/universities/:region', component: MapView },
   { path: '/universities/:region/page/:page', component: MapView },
   { path: '/university/:slug', component: MapView },
   { path: '/:pathMatch(.*)*', component: () => import('../views/NotFound.vue') }

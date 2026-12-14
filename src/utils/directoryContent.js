@@ -1,0 +1,13 @@
+import { slugify } from './seoCatalog.js';
+
+export const directoryTitle = 'Universities by Country and Continent | UniMap';
+export const directoryDescription = count => `Browse ${count} country directories in UniMap’s global university dataset. Explore institutions and their geographical distribution.`;
+const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
+const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+export const directorySources = `<section><h2>About the university data</h2><p>University names and listed official websites come from the <a href="https://github.com/Hipo/university-domains-list">HIPO University Domains List</a>. Location matches use <a href="https://www.wikidata.org/">Wikidata</a> and OpenStreetMap. Counts describe this dataset, which includes universities and other higher education institutions; they are not a complete national census or a ranking. Automated location matches may contain errors. Check the institution’s official website before making decisions.</p></section>`;
+export function directoryContent(catalog, recordCount) {
+  const countries = items => list(items.map(c => `${link('/universities/'+c.slug,c.name)} — ${c.records.length.toLocaleString('en')} listed institutions`));
+  const continents = ['Africa','Asia','Europe','North America','South America','Oceania'];
+  return `<h1>Explore Universities by Country and Continent</h1><p>Browse ${recordCount.toLocaleString('en')} source records. Country directories group institution names, known cities and available university profiles. Duplicate Wikidata identities are consolidated within each country.</p><p>${link('/','Open the interactive world university map')} to search by university name, country or city and explore mapped locations.</p><h2>Continents</h2>${list(continents.map(n => link('/universities/'+slugify(n),n)))}<h2>Understanding global university distribution</h2><p>Switch between markers, clusters and the heatmap to explore where listed universities are concentrated. Each mapped institution contributes a point; heatmap colors show relative concentration at the current zoom, rather than universities per square kilometre. Institutions without coordinates remain searchable in the directory.</p><h2>Countries with the most listed institutions</h2>${countries([...catalog.countries].sort((a,b)=>b.records.length-a.records.length).slice(0,8))}<p>Coverage varies by country and reflects the source dataset rather than the total number of universities worldwide.</p><h2>Country directory</h2>${countries(catalog.countries)}`;
+}

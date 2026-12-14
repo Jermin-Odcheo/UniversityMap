@@ -113,11 +113,11 @@ const mobileMenuOpen = ref(false);
 
 const navItems = [
   { to: '/', label: 'Interactive Map', icon: MapIcon },
-
+  { to: '/universities', label: 'University Directory', icon: Compass },
 ];
 
 function isActive(path) {
-  return route.path === path;
+  return path === '/universities' ? route.path.startsWith('/universities') || route.path.startsWith('/university/') : route.path === path;
 }
 </script>
 
