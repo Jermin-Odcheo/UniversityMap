@@ -15,6 +15,7 @@
     "seo:update-slugs": "node scripts/update-seo-slugs.js"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "chart.js": "^4.4.7",
     "leaflet": "^1.9.4",
     "leaflet.heat": "^0.2.0",

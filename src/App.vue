@@ -12,12 +12,15 @@
     <main v-else>
       <router-view :is-dark="isDark" />
     </main>
+    
+    <Analytics />
   </div>
 </template>
 
 <script setup>
 import { computed, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { Analytics } from '@vercel/analytics/vue';
 import Navbar from './components/Navbar.vue';
 import { useUniversities } from './composables/useUniversities.js';
 
