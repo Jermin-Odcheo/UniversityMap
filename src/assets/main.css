@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+.seo-content { max-width: 76rem; margin: 0 auto; padding: 1.5rem; font-family: system-ui, sans-serif; line-height: 1.7; overflow-wrap: anywhere; }
+.seo-content h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 700; line-height: 1.2; margin: 1rem 0; }
+.seo-content h2 { font-size: 1.35rem; font-weight: 650; margin: 1.5rem 0 .5rem; }
+.seo-content p, .seo-content dl { margin: .75rem 0; }
+.seo-content a { color: #1d4ed8; text-decoration: underline; text-underline-offset: 3px; }
+.dark .seo-content a { color: #93c5fd; }
+.seo-content ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .6rem 1.5rem; padding-left: 1.25rem; list-style: disc; }
+.seo-content nav { font-size: .9rem; }
+.seo-content dt { font-weight: 700; }
+#app { min-height: 100vh; }
+
 @layer base {
   html,
   body,
@@ -131,4 +142,9 @@
 .has-imagery .leaflet-control-attribution {
   max-width: calc(100vw - 120px);
   text-align: right;
+}
+
+.leaflet-heatmap-layer {
+  opacity: 0.82;
+  pointer-events: none;
 }

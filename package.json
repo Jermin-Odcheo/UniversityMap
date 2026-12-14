@@ -1,19 +1,23 @@
 {
-  "name": "UniMap",
+  "name": "unimap",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Interactive global university discovery platform powered by Hipo University Domains List, Wikidata, OpenStreetMap, and Leaflet.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-seo.js",
     "preview": "vite preview",
     "fetch-hipo": "node scripts/fetch-hipo.js",
-    "enrich": "node scripts/enrich-universities.js"
+    "enrich": "node scripts/enrich-universities.js",
+    "test": "node --test tests/*.test.js",
+    "start": "node scripts/serve.js",
+    "seo:update-slugs": "node scripts/update-seo-slugs.js"
   },
   "dependencies": {
     "chart.js": "^4.4.7",
     "leaflet": "^1.9.4",
+    "leaflet.heat": "^0.2.0",
     "leaflet.markercluster": "^1.5.3",
     "lucide-vue-next": "^0.469.0",
     "vue": "^3.5.13",

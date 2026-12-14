@@ -52,6 +52,7 @@
     <div v-if="activeTab === 'filters'" class="flex-1 overflow-y-auto p-3.5">
       <UniversityFilters
         :filters="filters"
+        :cities="cities"
         :continents="continents"
         :countries="countries"
         :states-provinces="statesProvinces"
@@ -124,16 +125,16 @@
             class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-slate-900"
             :class="statusDotClass(uni)"
           ></span>
-          <div class="min-w-0 flex-1">
-            <div class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">
               {{ uni.name }}
-            </div>
-            <div class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 dark:text-slate-400">
+            </span>
+            <span class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 dark:text-slate-400">
               <span class="truncate">
                 {{ [uni.location.city, uni['state-province'], uni.normalizedCountry].filter(Boolean).join(', ') }}
               </span>
-            </div>
-            <div class="mt-1 flex items-center gap-2 text-[11px]">
+            </span>
+            <span class="mt-1 flex items-center gap-2 text-[11px]">
               <span v-if="uni.domains[0]" class="truncate font-mono text-slate-400 dark:text-slate-500">
                 {{ uni.domains[0] }}
               </span>
@@ -149,8 +150,8 @@
               >
                 Verified
               </span>
-            </div>
-          </div>
+            </span>
+          </span>
         </button>
 
         <div v-if="visibleLimit < filteredUniversities.length" class="p-3 text-center">
@@ -177,6 +178,8 @@ const props = defineProps({
   mappableCount: { type: Number, default: 0 },
   selectedId: { type: String, default: null },
   filters: { type: Object, required: true },
+  cities: { type: Array, required: true },
+  startWithFilters: Boolean,
   continents: { type: Array, default: () => [] },
   countries: { type: Array, default: () => [] },
   statesProvinces: { type: Array, default: () => [] },
@@ -185,7 +188,7 @@ const props = defineProps({
 
 defineEmits(['select-university', 'clear-all', 'collapse']);
 
-const activeTab = ref('directory');
+const activeTab = ref(props.startWithFilters ? 'filters' : 'directory');
 const visibleLimit = ref(60);
 
 watch(

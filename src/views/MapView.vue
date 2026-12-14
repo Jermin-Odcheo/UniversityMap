@@ -11,6 +11,7 @@
         :mappable-count="mappableUniversities.length"
         :selected-id="selectedUniversity?.id"
         :filters="filters"
+        :cities="cities"
         :continents="continents"
         :countries="countries"
         :states-provinces="statesProvinces"
@@ -22,7 +23,7 @@
     </div>
 
     <!-- Main Map Area -->
-    <div class="relative flex-1 h-full">
+    <div class="relative min-w-0 flex-1 h-full">
       <!-- Floating Top Search & Controls Overlay -->
       <div class="pointer-events-none absolute left-3 right-14 top-3 z-[410] flex flex-wrap items-center gap-2 sm:left-4 sm:right-16">
         <button
@@ -35,7 +36,7 @@
           <span>Directory</span>
         </button>
 
-        <div class="pointer-events-auto w-full max-w-md flex-1">
+        <div class="pointer-events-auto min-w-0 w-full max-w-md flex-1">
           <UniversitySearch
             v-model="searchInput"
             :results="filteredUniversities"
@@ -59,25 +60,18 @@
           </span>
         </button>
 
-        <!-- Quick Country / Status Chips (Desktop) -->
-        <div
-          v-if="activeFilterCount > 0"
-          class="pointer-events-auto hidden items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-xs font-medium text-slate-700 shadow-md backdrop-blur-md lg:flex dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
-        >
-          <span>{{ mappableUniversities.length.toLocaleString() }} mapped</span>
-          <span v-if="filters.continent" class="rounded bg-blue-50 px-1.5 py-0.5 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-            {{ filters.continent }}
-          </span>
-          <span v-if="filters.country" class="rounded bg-blue-50 px-1.5 py-0.5 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-            {{ filters.country }}
-          </span>
-          <button
-            type="button"
-            class="ml-1 text-blue-600 hover:underline dark:text-blue-400"
-            @click="handleClearFilters"
-          >
-            Clear
-          </button>
+        <div v-if="activeFilterCount" class="pointer-events-auto flex w-full min-w-0 items-center gap-2 text-xs">
+          <div class="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-xl bg-white/95 p-1.5 shadow-md dark:bg-slate-900/95">
+            <span aria-live="polite" class="whitespace-nowrap px-1 font-semibold text-slate-700 dark:text-slate-200">
+              {{ filteredUniversities.length.toLocaleString() }} results
+            </span>
+            <button type="button" class="shrink-0 px-1 text-blue-600 dark:text-blue-300" @click="handleClearFilters">Clear all</button>
+            <button v-for="chip in activeFilters" :key="chip.key" type="button"
+              :aria-label="'Remove ' + chip.label" @click="removeFilter(chip.key)"
+              class="flex shrink-0 items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+              <span class="max-w-44 truncate">{{ chip.label }}</span><X class="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -95,7 +89,7 @@
       <!-- Desktop University Details Slide-Over Panel -->
       <div
         v-if="selectedUniversity"
-        class="map-details pointer-events-auto absolute bottom-3 right-3 top-16 z-[420] hidden w-96 overflow-hidden rounded-2xl border border-slate-200 shadow-2xl md:block dark:border-slate-800"
+        class="map-details pointer-events-auto absolute bottom-3 right-3 top-28 z-[420] hidden w-96 max-w-[48%] overflow-hidden rounded-2xl border border-slate-200 shadow-2xl md:block dark:border-slate-800"
       >
         <UniversityDetails
           :university="selectedUniversity"
@@ -109,10 +103,10 @@
       <!-- Mobile Bottom Sheet for University Details -->
       <div
         v-if="selectedUniversity"
-        class="map-details pointer-events-auto fixed inset-x-0 bottom-0 z-[450] max-h-[68vh] overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:hidden dark:border-slate-800 dark:bg-slate-900"
+        class="map-details pointer-events-auto fixed inset-x-0 bottom-0 z-[450] max-h-[48vh] overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl md:hidden dark:border-slate-800 dark:bg-slate-900"
       >
         <div class="mx-auto my-2 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700"></div>
-        <div class="max-h-[calc(68vh-1.25rem)] overflow-y-auto">
+        <div class="max-h-[calc(48vh-1.25rem)] overflow-y-auto">
           <UniversityDetails
             :university="selectedUniversity"
             @close="selectUniversity(null)"
@@ -135,6 +129,8 @@
           :filtered-universities="filteredUniversities"
           :mappable-count="mappableUniversities.length"
           :selected-id="selectedUniversity?.id"
+          start-with-filters
+          :cities="cities"
           :filters="filters"
           :continents="continents"
           :countries="countries"
@@ -150,9 +146,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { PanelLeftOpen, SlidersHorizontal } from 'lucide-vue-next';
+import { X, PanelLeftOpen, SlidersHorizontal } from 'lucide-vue-next';
 import UniversityDetails from '../components/UniversityDetails.vue';
 import UniversityMap from '../components/UniversityMap.vue';
 import UniversitySearch from '../components/UniversitySearch.vue';
@@ -178,6 +174,9 @@ const {
   continents,
   countries,
   statesProvinces,
+  cities,
+  activeFilters,
+  removeFilter,
   activeFilterCount,
   filteredUniversities,
   mappableUniversities,
@@ -189,13 +188,17 @@ const sidebarOpen = ref(true);
 const mobileDrawerOpen = ref(false);
 
 const fitTriggerKey = computed(() =>
-  [filters.continent, filters.country, filters.stateProvince].join('|')
+  activeFilters.value.map(chip => chip.label).join('|')
 );
 
 function toggleSidebar(open) {
   sidebarOpen.value = open;
   setTimeout(() => mapRef.value?.invalidateSize(), 220);
 }
+
+watch(filteredUniversities, rows => {
+  if (selectedUniversity.value && !rows.includes(selectedUniversity.value)) selectUniversity(null);
+});
 
 function handleSelectUniversity(uni) {
   selectUniversity(uni);
@@ -227,10 +230,12 @@ function focusCoordsOnMap({ latitude, longitude }) {
 
 function handleClearFilters() {
   clearAllFilters();
-  mapRef.value?.resetView();
 }
 
-function applyRouteQueryParams() {
+async function applyRouteQueryParams() {
+  const context = JSON.parse(document.getElementById('unimap-context')?.textContent || '{}');
+  if (context.continent) filters.continent = context.continent;
+  if (context.country) filters.country = context.country;
   if (typeof route.query.continent === 'string') {
     filters.continent = route.query.continent;
   }
@@ -239,6 +244,12 @@ function applyRouteQueryParams() {
   }
   if (typeof route.query.q === 'string') {
     searchInput.value = route.query.q;
+  }
+  // Apply country bounds before focusing the individual profile location.
+  await nextTick();
+  if (context.wikidataId) {
+    const university = universities.value.find(u => u.location.wikidataId === context.wikidataId);
+    if (university) handleSelectUniversity(university);
   }
 }
 

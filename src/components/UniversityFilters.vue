@@ -28,7 +28,7 @@
           Continent
         </label>
         <select
-          v-model="filters.continent"
+          aria-label="Continent" v-model="filters.continent"
           class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="">All Continents</option>
@@ -42,7 +42,7 @@
           Country
         </label>
         <select
-          v-model="filters.country"
+          aria-label="Country" v-model="filters.country"
           class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="">All Countries ({{ countries.length }})</option>
@@ -56,7 +56,7 @@
           State / Province
         </label>
         <select
-          v-model="filters.stateProvince"
+          aria-label="State or province" v-model="filters.stateProvince"
           :disabled="statesProvinces.length === 0"
           class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
@@ -67,13 +67,21 @@
         </select>
       </div>
 
+      <label class="text-xs font-medium text-slate-600 dark:text-slate-300">
+        City
+        <select aria-label="City" v-model="filters.city" :disabled="!cities.length"
+          class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2 py-2 dark:border-slate-700 dark:bg-slate-800">
+          <option value="">All cities ({{ cities.length }})</option>
+          <option v-for="city in cities" :key="city">{{ city }}</option>
+        </select>
+      </label>
       <!-- University Name -->
       <div>
         <label class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
           University Name
         </label>
         <input
-          v-model="filters.universityName"
+          aria-label="University name" v-model="filters.universityName"
           type="text"
           placeholder="Filter by exact or partial name..."
           class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-500"
@@ -86,7 +94,7 @@
           Coordinate Verification Status
         </label>
         <select
-          v-model="filters.verificationStatus"
+          aria-label="Coordinate verification status" v-model="filters.verificationStatus"
           class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           <option value="all">All Institutions</option>
@@ -97,6 +105,24 @@
           <option value="unmatched">Unavailable Coordinates</option>
         </select>
       </div>
+      <fieldset class="mt-1 space-y-2 border-t border-slate-200 pt-3 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-200">
+        <legend class="pr-2 font-semibold">Data availability</legend>
+        <label class="flex items-center gap-2 py-1">
+          <input type="checkbox" v-model="filters.wikidata" /> Linked Wikidata record
+        </label>
+        <label class="flex items-center gap-2 py-1">
+          <input type="checkbox" v-model="filters.website" /> Official website listed
+        </label>
+        <select v-model="filters.completeness" aria-label="Metadata completeness"
+          class="w-full rounded-lg border border-slate-200 bg-white px-2 py-2 dark:border-slate-700 dark:bg-slate-800">
+          <option value="">Any metadata coverage</option>
+          <option value="complete">Complete metadata</option>
+          <option value="incomplete">Incomplete metadata</option>
+        </select>
+        <p class="leading-relaxed text-slate-500 dark:text-slate-400">
+          Complete records include a name, country, city, coordinates, website and Wikidata ID.
+        </p>
+      </fieldset>
     </div>
   </div>
 </template>
@@ -106,6 +132,7 @@ import { SlidersHorizontal } from 'lucide-vue-next';
 
 defineProps({
   filters: { type: Object, required: true },
+  cities: { type: Array, required: true },
   continents: { type: Array, default: () => [] },
   countries: { type: Array, default: () => [] },
   statesProvinces: { type: Array, default: () => [] },

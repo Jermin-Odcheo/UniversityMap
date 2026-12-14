@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import StatisticsDashboard from '../components/StatisticsDashboard.vue';
-import MapView from "@/views/MapView.vue";
+const MapView = () => import('../views/MapView.vue');
 
 const routes = [
   {
@@ -8,18 +7,16 @@ const routes = [
     name: 'map',
     component: MapView,
     meta: { title: 'UniMap' }
-  }
+  },
+  { path: '/universities/:region?', component: MapView },
+  { path: '/universities/:region/page/:page', component: MapView },
+  { path: '/university/:slug', component: MapView },
+  { path: '/:pathMatch(.*)*', component: () => import('../views/NotFound.vue') }
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes
-});
-
-router.afterEach((to) => {
-  if (to.meta?.title) {
-    document.title = to.meta.title;
-  }
 });
 
 export default router;

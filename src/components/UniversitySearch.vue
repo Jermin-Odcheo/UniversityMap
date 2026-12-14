@@ -5,12 +5,15 @@
     >
       <Search class="ml-3.5 h-4 w-4 shrink-0 text-slate-400" />
       <input
+        aria-label="Search universities, countries or cities"
         :value="modelValue"
         type="text"
         :placeholder="placeholder"
-        class="w-full bg-transparent px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder-slate-500"
+        class="min-w-0 w-full bg-transparent px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder-slate-500"
         @input="onInput"
         @focus="dropdownOpen = true"
+        @keydown.down.prevent="move(1)"
+        @keydown.up.prevent="move(-1)"
         @keydown.enter.prevent="selectTopMatch"
         @keydown.esc="dropdownOpen = false"
       />
@@ -37,7 +40,9 @@
         No matching universities found for "{{ modelValue.trim() }}".
       </div>
       <button
-        v-for="uni in suggestions"
+        v-for="(uni, index) in suggestions"
+        :class="{ 'bg-blue-50 dark:bg-blue-950': highlighted === index }"
+        :data-suggestion="index"
         :key="uni.id"
         type="button"
         class="flex w-full items-start gap-2.5 px-3.5 py-2 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/80"
@@ -48,15 +53,15 @@
           :class="statusDotClass(uni)"
           :title="statusLabel(uni)"
         ></span>
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+        <span class="min-w-0 flex-1">
+          <span class="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">
             {{ uni.name }}
-          </div>
-          <div class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
+          </span>
+          <span class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{{ uni.location.city ? `${uni.location.city}, ` : '' }}{{ uni.normalizedCountry }}</span>
             <span v-if="uni.domains[0]" class="text-slate-400 dark:text-slate-500">· {{ uni.domains[0] }}</span>
-          </div>
-        </div>
+          </span>
+        </span>
         <span
           v-if="!uni.hasCoordinates"
           class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
@@ -69,7 +74,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, watch, computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Search, X } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -77,7 +82,7 @@ const props = defineProps({
   results: { type: Array, default: () => [] },
   placeholder: {
     type: String,
-    default: 'Search by university, city, country, state, or domain...'
+    default: 'University, country or city'
   }
 });
 
@@ -87,6 +92,18 @@ const containerRef = ref(null);
 const dropdownOpen = ref(false);
 
 const suggestions = computed(() => props.results.slice(0, 8));
+
+const highlighted = ref(-1);
+watch(suggestions, () => { highlighted.value = -1; });
+
+function move(direction) {
+  dropdownOpen.value = true;
+  const size = suggestions.value.length;
+  if (!size) return;
+  highlighted.value = highlighted.value < 0 ? (direction > 0 ? 0 : size - 1)
+    : (highlighted.value + direction + size) % size;
+  nextTick(() => containerRef.value?.querySelector(`[data-suggestion="${highlighted.value}"]`)?.scrollIntoView({ block: 'nearest' }));
+}
 
 function onInput(event) {
   emit('update:modelValue', event.target.value);
@@ -104,8 +121,8 @@ function pickSuggestion(uni) {
 }
 
 function selectTopMatch() {
-  if (suggestions.value.length > 0) {
-    pickSuggestion(suggestions.value[0]);
+  if (props.modelValue.trim() && suggestions.value.length > 0) {
+    pickSuggestion(suggestions.value[Math.max(0, highlighted.value)]);
   }
 }
 

@@ -1,5 +1,11 @@
 # Global University Explorer
 
+Production SEO now uses build-time HTML generation without replacing the Vue map.
+See [SEO-AUDIT.md](SEO-AUDIT.md) for routes, eligibility, deployment/404 rules,
+verification results, remaining performance work and Search Console/GA4 setup.
+Run `npm run build`, `npm test`, then `npm start` to serve the production output.
+Run `npm run seo:update-slugs` after refreshing data and review/commit the URL registry.
+
 An interactive web platform for discovering universities and higher education institutions worldwide on an interactive OpenStreetMap map, powered by the open-source [Hipo University Domains List](https://github.com/Hipo/university-domains-list) and enriched with validated coordinates from **Wikidata** and **OpenStreetMap Nominatim**.
 
 ## Tech Stack
@@ -9,6 +15,26 @@ An interactive web platform for discovering universities and higher education in
 - **Tailwind CSS** (Light & Dark mode)
 - **Leaflet.js** & **Leaflet.markercluster** with **OpenStreetMap** tiles
 - **Chart.js** for live dataset statistics
+
+## Discovery and density
+
+Search accepts partial names, cities, countries, regions and domains. Exact country
+and city queries scope the results geographically. Name matching tolerates one
+edit or adjacent transposition per word of four or more characters. Use the
+arrow keys and Enter to select a suggestion. The Filters tab combines criteria
+and the chips above the map remove them individually.
+
+Complete records have a name, country, city, valid coordinates, a listed HTTP(S)
+website and a Wikidata ID. Website availability means a link was supplied, not
+that the site has been checked recently. Unmapped records stay in the directory.
+
+Heatmap uses Leaflet.heat over the same OpenStreetMap tiles as Standard. Each
+matching geocoded institution contributes one point. Colors show relative
+concentration at the current zoom, not a count per square kilometre. Interactive
+markers and clusters stay above the density overlay and use the same filters.
+No university data is sent to a heatmap service.
+
+Run `node --test tests/universityFilters.test.js` to check filtering with the bundled data.
 
 ## Map layers
 

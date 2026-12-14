@@ -1,127 +1,129 @@
 import { computed, reactive, ref, watch } from 'vue';
 
+function fold(text) {
+  return (text || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+// One insertion, deletion, substitution or adjacent transposition in a name word.
+function near(a, b) {
+  if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length !== b.length) {
+    return a.slice(i + Number(a.length > b.length)) === b.slice(i + Number(b.length > a.length));
+  }
+  return a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+
+const defaults = {
+  continent: '', country: '', stateProvince: '', city: '', universityName: '',
+  verificationStatus: 'all', wikidata: false, website: false, completeness: ''
+};
+
+const labels = {
+  continent: 'Continent', country: 'Country', stateProvince: 'Region', city: 'City',
+  universityName: 'Name', verificationStatus: 'Coordinates', wikidata: 'Wikidata',
+  website: 'Website', completeness: 'Metadata'
+};
+
 export function useUniversityFilters(universities) {
   const searchInput = ref('');
-  const debouncedQuery = ref('');
+  const filters = reactive({ ...defaults });
+  const index = computed(() => universities.value.map(u => {
+    const name = fold(u.name);
+    const country = u.normalizedCountry || u.country;
+    const city = u.location.city?.trim();
+    const website = u.web_pages.some(url => /^https?:\/\/[^\s/]+/i.test(url));
+    const wikidata = Boolean(u.location.wikidataId);
+    return {
+      u, country, city, website, wikidata, name, words: name.split(' '),
+      countryKey: fold(country), cityKey: fold(city),
+      text: fold([u.name, country, u.country, city, u['state-province'], u.location.campus,
+        ...u.domains, ...u.web_pages].join(' ')),
+      complete: Boolean(name && country && city && u.hasCoordinates && website && wikidata)
+    };
+  }));
 
-  const filters = reactive({
-    country: '',
-    continent: '',
-    stateProvince: '',
-    universityName: '',
-    verificationStatus: 'all' // 'all' | 'verified' | 'auto-matched' | 'unmatched' | 'uncertain' | 'has-coords'
-  });
+  function distinct(rows, get) {
+    return [...new Set(rows.map(get).filter(v => v && v !== 'Unknown'))].sort();
+  }
+  const continents = computed(() => distinct(index.value, r => r.u.continent));
+  const inContinent = computed(() => index.value.filter(r => !filters.continent || r.u.continent === filters.continent));
+  const countries = computed(() => distinct(inContinent.value, r => r.country));
+  const inCountry = computed(() => inContinent.value.filter(r => !filters.country || r.country === filters.country));
+  const statesProvinces = computed(() => distinct(inCountry.value, r => r.u['state-province']));
+  const inState = computed(() => inCountry.value.filter(r => !filters.stateProvince || r.u['state-province'] === filters.stateProvince));
+  const cities = computed(() => distinct(inState.value, r => r.city));
 
-  let debounceTimer = null;
-  watch(searchInput, (val) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      debouncedQuery.value = val.trim().toLowerCase();
-    }, 180);
-  });
+  for (const [key, choices] of Object.entries({ country: countries, stateProvince: statesProvinces, city: cities })) {
+    watch(choices, values => {
+      if (universities.value.length && filters[key] && !values.includes(filters[key])) filters[key] = '';
+    });
+  }
 
-  // Reset stateProvince when country changes if it no longer applies
-  watch(
-    () => filters.country,
-    () => {
-      filters.stateProvince = '';
+  const activeFilters = computed(() => {
+    const chips = [];
+    if (searchInput.value.trim()) chips.push({ key: 'query', label: searchInput.value.trim() });
+    for (const [key, label] of Object.entries(labels)) {
+      const value = filters[key];
+      if (value !== defaults[key]) chips.push({ key, label: value === true ? label : label + ' / ' + value });
     }
-  );
-
-  const continents = computed(() => {
-    const set = new Set();
-    for (const u of universities.value) {
-      if (u.continent && u.continent !== 'Unknown') set.add(u.continent);
-    }
-    return [...set].sort();
+    return chips;
   });
 
-  const countries = computed(() => {
-    const set = new Set();
-    for (const u of universities.value) {
-      if (filters.continent && u.continent !== filters.continent) continue;
-      set.add(u.normalizedCountry || u.country);
-    }
-    return [...set].sort();
-  });
-
-  const statesProvinces = computed(() => {
-    const set = new Set();
-    for (const u of universities.value) {
-      if (filters.continent && u.continent !== filters.continent) continue;
-      if (filters.country && (u.normalizedCountry || u.country) !== filters.country) continue;
-      if (u['state-province']) set.add(u['state-province']);
-    }
-    return [...set].sort();
-  });
-
-  const activeFilterCount = computed(() => {
-    let count = 0;
-    if (debouncedQuery.value) count++;
-    if (filters.country) count++;
-    if (filters.continent) count++;
-    if (filters.stateProvince) count++;
-    if (filters.universityName.trim()) count++;
-    if (filters.verificationStatus !== 'all') count++;
-    return count;
-  });
+  const places = computed(() => ({
+    countries: new Set(index.value.map(r => r.countryKey)),
+    cities: new Set(index.value.map(r => r.cityKey))
+  }));
 
   const filteredUniversities = computed(() => {
-    const q = debouncedQuery.value;
-    const nameFilter = filters.universityName.trim().toLowerCase();
-    const countryFilter = filters.country;
-    const continentFilter = filters.continent;
-    const stateFilter = filters.stateProvince;
-    const statusFilter = filters.verificationStatus;
+    const q = fold(searchInput.value);
+    const terms = q.split(' ');
+    const nameFilter = fold(filters.universityName);
+    const countryQuery = q && places.value.countries.has(q);
+    const cityQuery = q && !countryQuery && places.value.cities.has(q);
+    const ranks = [[], [], [], [], []];
+    for (const row of inState.value) {
+      const { u, name, text } = row;
+      if (filters.city && row.city !== filters.city) continue;
+      if (nameFilter && !name.includes(nameFilter)) continue;
+      if (filters.website && !row.website || filters.wikidata && !row.wikidata) continue;
+      if (filters.completeness && row.complete !== (filters.completeness === 'complete')) continue;
+      const status = filters.verificationStatus;
+      if (status === 'verified' && !u.location.verified ||
+          status === 'auto-matched' && (!u.hasCoordinates || u.location.verified) ||
+          status === 'unmatched' && u.hasCoordinates ||
+          status === 'uncertain' && u.location.status !== 'uncertain' ||
+          status === 'has-coords' && !u.hasCoordinates) continue;
 
-    return universities.value.filter((u) => {
-      if (continentFilter && u.continent !== continentFilter) return false;
-      if (countryFilter && (u.normalizedCountry || u.country) !== countryFilter) return false;
-      if (stateFilter && u['state-province'] !== stateFilter) return false;
-      if (nameFilter && !u.name.toLowerCase().includes(nameFilter)) return false;
-
-      if (statusFilter === 'verified') {
-        if (!(u.hasCoordinates && u.location.verified)) return false;
-      } else if (statusFilter === 'auto-matched') {
-        if (!(u.hasCoordinates && !u.location.verified)) return false;
-      } else if (statusFilter === 'unmatched') {
-        if (u.hasCoordinates) return false;
-      } else if (statusFilter === 'uncertain') {
-        if (!(u.hasCoordinates && u.location.status === 'uncertain')) return false;
-      } else if (statusFilter === 'has-coords') {
-        if (!u.hasCoordinates) return false;
-      }
-
-      if (q && !u.searchText.includes(q)) return false;
-
-      return true;
-    });
+      if (countryQuery && row.countryKey !== q || cityQuery && row.cityKey !== q) continue;
+      if (!q || name === q) ranks[0].push(u);
+      else if (name.startsWith(q)) ranks[1].push(u);
+      else if (name.includes(q)) ranks[2].push(u);
+      else if (terms.every(t => text.includes(t))) ranks[3].push(u);
+      else if (!countryQuery && !cityQuery && terms.every(t =>
+        text.includes(t) || row.words.some(w => near(t, w)))) ranks[4].push(u);
+    }
+    return ranks.flat();
   });
 
-  const mappableUniversities = computed(() =>
-    filteredUniversities.value.filter((u) => u.hasCoordinates)
-  );
+  function removeFilter(key) {
+    if (key === 'query') searchInput.value = '';
+    else filters[key] = defaults[key];
+  }
 
   function clearAllFilters() {
     searchInput.value = '';
-    debouncedQuery.value = '';
-    filters.country = '';
-    filters.continent = '';
-    filters.stateProvince = '';
-    filters.universityName = '';
-    filters.verificationStatus = 'all';
+    Object.assign(filters, defaults);
   }
 
   return {
-    searchInput,
-    debouncedQuery,
-    filters,
-    continents,
-    countries,
-    statesProvinces,
-    activeFilterCount,
+    searchInput, filters, continents, countries, statesProvinces, cities, activeFilters,
+    activeFilterCount: computed(() => activeFilters.value.length),
     filteredUniversities,
-    mappableUniversities,
-    clearAllFilters
+    mappableUniversities: computed(() => filteredUniversities.value.filter(u => u.hasCoordinates)),
+    removeFilter, clearAllFilters
   };
 }

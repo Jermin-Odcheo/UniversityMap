@@ -4,7 +4,7 @@
   >
     <div class="mx-auto flex h-14 max-w-full items-center justify-between gap-3 px-4 sm:px-6">
       <!-- Brand -->
-      <router-link to="/" class="flex items-center gap-2.5 text-slate-900 dark:text-white">
+      <a href="/" class="flex items-center gap-2.5 text-slate-900 dark:text-white">
 
         <div class="leading-tight">
           <div class="text-blue-400 font-bold tracking-tight lg:text-lg">
@@ -14,14 +14,14 @@
             Hipo Dataset · Wikidata &amp; OpenStreetMap
           </div>
         </div>
-      </router-link>
+      </a>
 
       <!-- Desktop Nav Links -->
       <nav class="hidden items-center gap-1 md:flex">
-        <router-link
+        <a
           v-for="item in navItems"
           :key="item.to"
-          :to="item.to"
+          :href="item.to"
           class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
           :class="
             isActive(item.to)
@@ -31,7 +31,7 @@
         >
           <component :is="item.icon" class="h-4 w-4" />
           <span>{{ item.label }}</span>
-        </router-link>
+        </a>
       </nav>
 
       <!-- Right Controls -->
@@ -73,10 +73,10 @@
       class="border-t border-slate-200 bg-white px-4 py-2 md:hidden dark:border-slate-800 dark:bg-slate-900"
     >
       <div class="flex flex-col gap-1">
-        <router-link
+        <a
           v-for="item in navItems"
           :key="item.to"
-          :to="item.to"
+          :href="item.to"
           class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium"
           :class="
             isActive(item.to)
@@ -87,7 +87,7 @@
         >
           <component :is="item.icon" class="h-4 w-4" />
           <span>{{ item.label }}</span>
-        </router-link>
+        </a>
       </div>
     </div>
   </header>
@@ -120,3 +120,4 @@ function isActive(path) {
   return route.path === path;
 }
 </script>
+

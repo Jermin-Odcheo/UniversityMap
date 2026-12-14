@@ -1,5 +1,5 @@
 <template>
-  <div ref="wrapperRef" :class="{ 'has-imagery': styleName !== 'Standard' }" class="relative h-full w-full select-none">
+  <div ref="wrapperRef" :class="{ 'has-imagery': imagery }" class="relative h-full w-full select-none">
     <div ref="mapContainerRef" class="h-full w-full z-0"></div>
 
     <!-- Top-Right Map Action Controls -->
@@ -10,11 +10,11 @@
         <button type="button" aria-label="Map layers" :title="'Map layers - ' + styleName"
           :aria-expanded="menuOpen" @click="menuOpen = !menuOpen"
           class="grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-blue-700 shadow-md dark:border-slate-700 dark:bg-slate-900 dark:text-blue-300">
-          <Layers class="h-5 w-5" />
+          <component :is="styles[styleName]" class="h-5 w-5" />
         </button>
         <div v-if="menuOpen" @mousedown.prevent class="absolute right-11 top-12 w-48 rounded-xl bg-white p-2 text-xs text-slate-800 shadow-xl dark:bg-slate-900 dark:text-white">
           <button v-for="(icon, name) in styles" :key="name" type="button"
-            :aria-pressed="styleName === name" :disabled="name !== 'Standard' && !apiKey"
+            :aria-pressed="styleName === name" :disabled="isImagery(name) && !apiKey"
             class="flex w-full items-center gap-2 rounded-lg p-3 font-semibold hover:bg-slate-100 disabled:opacity-50 aria-pressed:bg-blue-100 aria-pressed:text-blue-900 dark:hover:bg-slate-700"
             @click="switchStyle(name)">
             <component :is="icon" class="h-4 w-4" />{{ name }}
@@ -46,16 +46,22 @@
     </div>
 
     <div v-if="notice || loadingTiles || plotting" role="status"
-      class="absolute left-3 top-16 z-[390] max-w-[65%] rounded-lg bg-white px-3 py-2 text-xs text-slate-800 shadow">
+      class="absolute left-3 top-28 z-[390] max-w-[65%] rounded-lg bg-white px-3 py-2 text-xs text-slate-800 shadow">
       {{ notice || (plotting ? 'Placing universities...' : 'Loading map...') }}
       <button v-if="notice" class="ml-2 underline" @click="notice = ''">Dismiss</button>
     </div>
-    <a v-if="styleName !== 'Standard'" href="https://www.maptiler.com/" target="_blank" rel="noopener"
+    <a v-if="imagery" href="https://www.maptiler.com/" target="_blank" rel="noopener"
       class="absolute bottom-1 left-2 z-[390]">
       <img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="100" />
     </a>
-    <!-- Bottom-Left Legend & Coverage Pill -->
-    <div
+    <div v-if="styleName === 'Heatmap'" class="pointer-events-none absolute bottom-8 left-3 z-[390] w-44 rounded-xl bg-white/95 px-3 py-2 text-[11px] text-slate-700 shadow-md dark:bg-slate-900/95 dark:text-white">
+      <div class="flex justify-between font-semibold">
+        <span>Density</span><span>{{ universities.length.toLocaleString() }} mapped</span>
+      </div>
+      <div class="my-1 h-1.5 rounded-full bg-gradient-to-r" :style="{ background: gradientBar }"></div>
+      <div class="flex justify-between"><span>Low</span><span>Medium</span><span>High</span></div>
+    </div>
+    <div v-else
       class="pointer-events-auto absolute bottom-12 left-3 z-[400] hidden rounded-xl border border-slate-200/90 bg-white/92 px-3 py-2 text-[11px] shadow-md backdrop-blur-md lg:block dark:border-slate-700 dark:bg-slate-900/92"
     >
       <div class="flex items-center gap-3 font-medium text-slate-700 dark:text-slate-200">
@@ -80,13 +86,14 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import L from '../utils/leafletSetup.js';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster';
+import 'leaflet.heat';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import { isValidLatLng } from '../utils/coordinateValidator.js';
-import { Layers, Map as MapIcon, Satellite, Check, Maximize2, Minimize2, RotateCcw } from 'lucide-vue-next';
+import { Flame, Layers, Map as MapIcon, Satellite, Check, Maximize2, Minimize2, RotateCcw } from 'lucide-vue-next';
 import { escapeHtml, markerPlace, buildUniversityPopupHtml, createUniversityMarkerIcon } from './UniversityMarker.vue';
 
 const props = defineProps({
@@ -107,7 +114,7 @@ let tileLayer = null;
 let clusterGroup = null;
 const markerById = new Map();
 
-const styles = { Standard: MapIcon, Satellite, Hybrid: Layers };
+const styles = { Standard: MapIcon, Heatmap: Flame, Satellite, Hybrid: Layers };
 const apiKey = import.meta.env.VITE_MAPTILER_KEY?.trim();
 const menuOpen = ref(false);
 const styleName = ref('Standard');
@@ -116,17 +123,49 @@ const plotting = ref(false);
 const notice = ref('');
 const osmCredit = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
+const isImagery = name => name === 'Satellite' || name === 'Hybrid';
+const imagery = computed(() => isImagery(styleName.value));
+const gradient = { 0.15: '#2563eb', 0.38: '#10b981', 0.6: '#facc15', 0.78: '#f97316', 0.95: '#dc2626' };
+const gradientBar = `linear-gradient(to right, ${Object.values(gradient).join(', ')})`;
+let heatLayer;
+
+function heatOptions() {
+  const zoom = map.getZoom();
+  return {
+    radius: Math.min(28, 10 + zoom),
+    blur: Math.min(22, 10 + zoom),
+    maxZoom: 6, max: 3, minOpacity: 0.18, gradient
+  };
+}
+
+// Leaflet.heat draws in overlayPane, below the shared marker and cluster pane.
+function syncHeatmap() {
+  if (styleName.value !== 'Heatmap') {
+    heatLayer?.remove();
+    heatLayer = null;
+    return;
+  }
+
+  const points = props.universities.filter(hasPoint).map(u => [u.location.latitude, u.location.longitude]);
+  if (heatLayer) heatLayer.setLatLngs(points);
+  else heatLayer = L.heatLayer(points, heatOptions()).addTo(map);
+}
+
 function switchStyle(name) {
   menuOpen.value = false;
   if (tileLayer && name === styleName.value) return;
-  const standard = name === 'Standard';
+  const standard = !isImagery(name);
   if (!standard && !apiKey) return;
+  const reuseOSM = tileLayer && standard && !imagery.value;
+  const changeOverlay = (name === 'Heatmap') !== (styleName.value === 'Heatmap');
+  styleName.value = name;
+  notice.value = '';
+  if (changeOverlay) syncHeatmap();
+  if (reuseOSM) return;
   const url = standard
     ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
     : `https://api.maptiler.com/maps/${name.toLowerCase()}-v4/256/{z}/{x}/{y}.jpg?key=${encodeURIComponent(apiKey)}`;
   tileLayer?.remove();
-  styleName.value = name;
-  notice.value = '';
   const layer = L.tileLayer(url, {
     attribution: standard ? osmCredit : '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> ' + osmCredit,
     className: standard && props.isDark ? 'osm-dark-tiles' : '',
@@ -220,6 +259,7 @@ function initMap() {
   clusterGroup.on('mouseover clustermouseover', showTip);
   clusterGroup.on('mouseout clustermouseout click clusterclick', () => tip.remove());
   map.addLayer(clusterGroup);
+  map.on('zoomend', () => heatLayer?.setOptions(heatOptions()));
 
   // Delegate clicks on "View Details" inside any Leaflet popup
   map.on('popupopen', (e) => {
@@ -249,42 +289,45 @@ function renderMarkers() {
   clusterGroup.clearLayers();
   markerById.clear();
 
-  const markers = [];
-  const selectedId = props.selectedUniversity?.id;
-
-  for (const uni of props.universities) {
-    if (!hasPoint(uni) || markerById.has(uni.id)) continue;
-    const { latitude, longitude } = uni.location;
-    const isSelected = uni.id === selectedId;
-    const marker = L.marker([latitude, longitude], {
-      university: uni,
-      riseOnHover: true,
-      zIndexOffset: isSelected ? 1000 : 0,
-      icon: createUniversityMarkerIcon(uni, isSelected)
-    });
-
-    marker.bindPopup(() => buildUniversityPopupHtml(uni), {
-      maxWidth: 310,
-      closeButton: true
-    });
-
-    marker.on('click', () => {
-      emit('select-university', uni);
-    });
-
-    markerById.set(uni.id, marker);
-    markers.push(marker);
-  }
-
-  // Own the batch schedule so a new filter can cancel pending inserts.
+  const rows = props.universities;
   let index = 0;
+
+  // Keep both icon construction and clustering inside cancellable batches.
   function addBatch() {
-    clusterGroup.addLayers(markers.slice(index, index + 1200));
-    index += 1200;
-    plotting.value = index < markers.length;
+    const markers = [];
+    const selectedId = props.selectedUniversity?.id;
+    const end = Math.min(index + 800, rows.length);
+    for (; index < end; index++) {
+      const uni = rows[index];
+      if (!hasPoint(uni) || markerById.has(uni.id)) continue;
+      const { latitude, longitude } = uni.location;
+      const isSelected = uni.id === selectedId;
+      const marker = L.marker([latitude, longitude], {
+        university: uni,
+        riseOnHover: true,
+        zIndexOffset: isSelected ? 1000 : 0,
+        icon: createUniversityMarkerIcon(uni, isSelected)
+      });
+
+      marker.bindPopup(() => buildUniversityPopupHtml(uni), {
+        maxWidth: 310,
+        closeButton: true
+      });
+
+      marker.on('click', () => {
+        emit('select-university', uni);
+      });
+
+      markerById.set(uni.id, marker);
+      markers.push(marker);
+    }
+    clusterGroup.addLayers(markers);
+    plotting.value = index < rows.length;
     if (plotting.value) batchFrame = requestAnimationFrame(addBatch);
   }
-  addBatch();
+  plotting.value = rows.length > 800;
+  if (plotting.value) batchFrame = requestAnimationFrame(addBatch);
+  else addBatch();
 }
 
 function focusCoordinates(lat, lng, zoom = 14) {
@@ -298,6 +341,7 @@ function focusUniversity(uni) {
   const marker = markerById.get(uni.id);
   if (marker && clusterGroup.hasLayer(marker)) {
     clusterGroup.zoomToShowLayer(marker, () => {
+      if (!map || markerById.get(uni.id) !== marker) return;
       map.flyTo([latitude, longitude], Math.max(map.getZoom(), 14), { duration: 0.65 });
       marker.openPopup();
     });
@@ -308,10 +352,6 @@ function focusUniversity(uni) {
 
 function fitToCurrentUniversities() {
   if (!map || props.universities.length === 0) return;
-  if (props.universities.length > 3500) {
-    resetView();
-    return;
-  }
   const latLngs = props.universities
     .filter(hasPoint)
     .map((u) => [u.location.latitude, u.location.longitude]);
@@ -348,20 +388,15 @@ function onFullscreenChange() {
 }
 
 watch(
-  () => props.universities,
-  (next, prev) => {
-    renderMarkers();
-    if ((!prev || prev.length === 0) && next.length > 0 && props.fitTriggerKey.replace(/\|/g, '')) {
-      fitToCurrentUniversities();
+  [() => props.universities, () => props.fitTriggerKey],
+  ([rows, key], [previous, oldKey]) => {
+    if (rows !== previous) {
+      renderMarkers();
+      syncHeatmap();
     }
-  }
-);
-
-watch(
-  () => props.fitTriggerKey,
-  (val, prev) => {
-    if (val !== prev) {
-      fitToCurrentUniversities();
+    if (key !== oldKey || (key && !previous.length && rows.length)) {
+      if (key) fitToCurrentUniversities();
+      else resetView();
     }
   }
 );
@@ -381,7 +416,7 @@ watch(
 watch(
   () => props.isDark,
   (dark) => {
-    if (!tileLayer || styleName.value !== 'Standard') return;
+    if (!tileLayer || imagery.value) return;
     const container = tileLayer.getContainer();
     if (container) {
       container.classList.toggle('osm-dark-tiles', dark);
@@ -397,6 +432,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('fullscreenchange', onFullscreenChange);
   cancelAnimationFrame(batchFrame);
+  heatLayer = null;
   map?.remove();
   map = null;
 });
