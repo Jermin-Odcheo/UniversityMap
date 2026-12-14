@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { buildCatalog, slugify, safeWebsite } from '@/utils/seoCatalog.js';
-import { isValidLatLng } from '@/utils/coordinateValidator.js';
+import { buildCatalog, slugify, safeWebsite } from '../src/utils/seoCatalog.js';
+import { isValidLatLng } from '../src/utils/coordinateValidator.js';
 
 const origin = new URL(process.env.SITE_URL || 'https://uni-map.dev').origin;
 if (!origin.startsWith('https://')) throw new Error('SITE_URL must use HTTPS');
@@ -76,4 +76,3 @@ await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urls
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile('dist/seo-manifest.json', JSON.stringify({origin,pages:urls.length,countries:catalog.countries.length,profiles:catalog.profiles.length}));
 console.log(`SEO: ${urls.length} canonical pages, ${catalog.countries.length} countries, ${catalog.profiles.length} profiles at ${origin}`);
-
