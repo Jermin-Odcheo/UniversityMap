@@ -1,7 +1,9 @@
+import { statisticsContent, statisticsTitle, statisticsDescription } from '../src/utils/statisticsContent.js';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { buildCatalog, slugify, safeWebsite } from '../src/utils/seoCatalog.js';
 import { isValidLatLng } from '../src/utils/coordinateValidator.js';
-import { directoryContent, directoryDescription, directorySources, directoryTitle } from '../src/utils/directoryContent.js';
+import { CONTINENTS as continentNames } from '../src/utils/continents.js';
+import { homeContent, directoryContent, directoryDescription, directorySources, directoryTitle } from '../src/utils/directoryContent.js';
 
 const origin = new URL(process.env.SITE_URL || 'https://uni-map.dev').origin;
 if (!origin.startsWith('https://')) throw new Error('SITE_URL must use HTTPS');
@@ -17,7 +19,7 @@ const profileById = new Map(catalog.profiles.map(p => [p.location.wikidataId, p]
 const countryUrl = c => `/universities/${c.slug}`;
 const profileUrl = p => `/university/${p.slug}`;
 const sourceText = directorySources;
-const continentNames = ['Africa','Asia','Europe','North America','South America','Oceania'];
+
 function breadcrumb(items) {
   return `<nav aria-label="Breadcrumb">${items.map(([path, name]) => link(path, name)).join(' / ')}</nav>`;
 }
@@ -34,8 +36,10 @@ async function page(path, title, description, body, { crumbs = [['/', 'UniMap']]
 <script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':graph}).replace(/</g,'\\u003c')}</script>`;
   const verification = process.env.GOOGLE_SITE_VERIFICATION;
   const isHomepage = path === '/';
-  const article = `<article id="seo-content" class="seo-content">${isHomepage ? '' : breadcrumb(crumbs)}${body}${isHomepage ? '' : sourceText}<p>${link('/', 'World university map')} · ${link('/universities', 'Universities by country and continent')}${isHomepage || path === '/universities' ? '' : ' · <a href="#app">Open interactive map and filters</a>'}</p></article>`;
-  const html = template.replace(/<title>.*?<\/title>/s, head + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : ''))
+  const isStatistics = path === '/statistics';
+  const article = `<article id="seo-content" class="seo-content">${isHomepage ? '' : breadcrumb(crumbs)}${body}${isHomepage ? '' : sourceText}<p>${link('/', 'World university map')} · ${link('/universities', 'Universities by country and continent')}${isStatistics ? '' : ' · ' + link('/statistics', 'World university statistics')}${isHomepage || isStatistics || path === '/universities' || noindex ? '' : ' · <a href="#app">Open interactive map and filters</a>'}</p></article>`;
+  const shell = isStatistics ? template.replace(/<div id="app">[\s\S]*?<\/noscript>\s*<\/div>/, '<div id="app"></div>') : template;
+  const html = shell.replace(/<title>.*?<\/title>/s, head + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : ''))
     .replace('<!--seo-content-->', `${isHomepage ? '' : article}<script id="unimap-context" type="application/json">${JSON.stringify(context).replace(/</g,'\\u003c')}</script>`)
     .replace('<!--seo-after-map-->', isHomepage ? article : '');
   const file = path === '/' ? 'dist/index.html' : path === '/404' ? 'dist/404.html' : `dist${path}/index.html`;
@@ -46,12 +50,17 @@ async function page(path, title, description, body, { crumbs = [['/', 'UniMap']]
 function distribution(countries) {
   return list(countries.map(c => `${link(countryUrl(c), c.name)} — ${c.records.length.toLocaleString('en')} listed institutions`));
 }
-const homeTitle = 'UniMap – Explore Universities Around the World on an Interactive Map';
-await page('/', homeTitle, 'Discover universities around the world with UniMap. Explore global university locations through an interactive map, search by country or city, and visualize university distribution worldwide.', `<h1>Explore Universities Around the World</h1><p>UniMap is an interactive global university map for discovering higher education institutions worldwide. Search by name, country or city, and use filters, clusters and the heatmap to explore university locations.</p><p>Browse the ${link('/universities','global university directory')} for country listings, geographical overviews and information about our HIPO, Wikidata and OpenStreetMap sources.</p><nav aria-label="Explore universities by continent">${continentNames.map(n => link('/universities/'+slugify(n), n)).join(' · ')}</nav>`);
+const homeTitle = template.match(/<title>(.*?)<\/title>/)[1];
+await page('/', homeTitle,
+  'Find universities around the world with UniMap’s interactive university map. Search by name or city, browse by country or continent, and explore the heatmap.',
+  homeContent(catalog));
+await page('/statistics', statisticsTitle, statisticsDescription, statisticsContent(catalog), {
+  crumbs: [['/', 'UniMap'], ['/statistics', 'Statistics']]
+});
 await page('/universities', directoryTitle, directoryDescription(catalog.countries.length), directoryContent(catalog, data.length), {crumbs:[['/','UniMap'],['/universities','Directory']]} );
 for (const name of continentNames) {
   const countries = catalog.countries.filter(c=>c.continent===name);
-  await page('/universities/'+slugify(name), `Universities in ${name} – Interactive University Map | UniMap`, `Explore university locations in ${name}. Browse ${countries.length} country directories and compare the distribution of institutions in the UniMap dataset.`, `<h1>Universities in ${esc(name)}</h1><p>This directory covers ${countries.reduce((n,c)=>n+c.records.length,0).toLocaleString('en')} listed institutions across ${countries.length} country and territory directories in ${esc(name)}. Use the country breakdown to explore university locations and known cities.</p><h2>University distribution by country</h2>${distribution(countries)}<p>The interactive map below starts filtered to ${esc(name)}. Search by name or city and use clusters or the heatmap to explore the distribution of mapped records. Counts reflect dataset coverage, not higher education quality.</p>`, {context:{continent:name}, crumbs:[['/','UniMap'],['/universities','Directory'],['/universities/'+slugify(name),name]]});
+  await page('/universities/'+slugify(name), `Universities in ${name} – Interactive University Map | UniMap`, `Explore university locations in ${name}. Browse ${countries.length} country directories and compare the distribution of institutions in the UniMap dataset.`, `<h1>Universities in ${esc(name)}</h1><p>This directory covers ${countries.reduce((n,c)=>n+c.records.length,0).toLocaleString('en')} listed institutions across ${countries.length} country and territory directories in ${esc(name)}. Use the country breakdown to explore university locations and known cities.</p><h2>University distribution by country</h2>${distribution(countries)}<p>${link("#app", "Open the interactive university map")} for ${esc(name)}. The map starts filtered to ${esc(name)}. Search by name or city and use clusters or the heatmap to explore the distribution of mapped records. Counts reflect dataset coverage, not higher education quality.</p>`, {context:{continent:name}, crumbs:[['/','UniMap'],['/universities','Directory'],['/universities/'+slugify(name),name]]});
 }
 for (const c of catalog.countries) {
   const records = [...c.records].sort((a,b)=>a.name.localeCompare(b.name));
@@ -65,7 +74,7 @@ for (const c of catalog.countries) {
     const suffix = n===1?'':` – Page ${n}`;
     const crumbs = [['/','UniMap'],['/universities','Directory'],['/universities/'+slugify(c.continent),c.continent],[countryUrl(c),c.name]];
     if(n>1) crumbs.push([path,`Page ${n}`]);
-    await page(path, `Universities in ${c.name}${suffix} – Interactive University Map | UniMap`, `Explore ${records.length} listed institutions in ${c.name} with UniMap. Browse university locations and official websites${n>1?`, page ${n} of ${pages}`:''}.`, `<h1>Universities in ${esc(c.name)}${suffix}</h1><p>Explore ${records.length} listed higher education institutions in ${esc(c.name)}, ${esc(c.continent)}. The dataset provides coordinates for ${mapped} institutions and city information covering ${cities.size} distinct city labels. Use the map below to search and filter by city, name or location availability.</p><h2>University listings${suffix}</h2>${list(items)}<nav aria-label="Listing pages">${Array.from({length:pages},(_,i)=> i+1===n?`<span aria-current="page">Page ${n}</span>`:link(countryUrl(c)+(i===0?'':`/page/${i+1}`),`Page ${i+1}`)).join(' · ')}</nav>`, {crumbs,context:{country:c.name},schema:[{'@type':'ItemList',itemListElement:slice.map((r,i)=>({'@type':'ListItem',position:(n-1)*60+i+1,name:r.name,...(profileById.has(r.location?.wikidataId)?{url:origin+profileUrl(profileById.get(r.location.wikidataId))}:{})}))}]});
+    await page(path, `Universities in ${c.name}${suffix} – Interactive University Map | UniMap`, `Explore ${records.length} listed institutions in ${c.name} with UniMap. Browse university locations and official websites${n>1?`, page ${n} of ${pages}`:''}.`, `<h1>Universities in ${esc(c.name)}${suffix}</h1><p>Explore ${records.length} listed higher education institutions in ${esc(c.name)}, ${esc(c.continent)}. The dataset provides coordinates for ${mapped} institutions and city information covering ${cities.size} distinct city labels. ${link("#app", "Open the university map for "+c.name)} to search and filter by city, name or location availability.</p><h2>University listings${suffix}</h2>${list(items)}<nav aria-label="Listing pages">${Array.from({length:pages},(_,i)=> i+1===n?`<span aria-current="page">Page ${n}</span>`:link(countryUrl(c)+(i===0?'':`/page/${i+1}`),`Page ${i+1}`)).join(' · ')}</nav>`, {crumbs,context:{country:c.name},schema:[{'@type':'ItemList',itemListElement:slice.map((r,i)=>({'@type':'ListItem',position:(n-1)*60+i+1,name:r.name,...(profileById.has(r.location?.wikidataId)?{url:origin+profileUrl(profileById.get(r.location.wikidataId))}:{})}))}]});
   }
 }
 for (const p of catalog.profiles) {

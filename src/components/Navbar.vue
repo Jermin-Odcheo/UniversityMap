@@ -10,7 +10,7 @@
           <div class="text-blue-400 font-bold tracking-tight lg:text-lg">
             UniMap
           </div>
-          <div class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 sm:block">
+          <div class="hidden text-[11px] font-medium text-slate-500 dark:text-slate-400 lg:block">
             Hipo Dataset · Wikidata &amp; OpenStreetMap
           </div>
         </div>
@@ -38,7 +38,7 @@
       <div class="flex items-center gap-2">
         <div
           v-if="statistics.total > 0"
-          class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 lg:flex"
+          class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 xl:flex"
         >
           <span class="inline-block h-2 w-2 rounded-full bg-blue-500"></span>
           <span>{{ statistics.withCoordinates.toLocaleString() }} / {{ statistics.total.toLocaleString() }} mapped</span>
@@ -96,7 +96,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { BarChart3, Compass, Info, Map as MapIcon, Menu, Moon, Sun, X } from 'lucide-vue-next';
+import { BarChart3, Compass, Map as MapIcon, Menu, Moon, Sun, X } from 'lucide-vue-next';
 
 defineProps({
   isDark: { type: Boolean, default: false },
@@ -114,6 +114,7 @@ const mobileMenuOpen = ref(false);
 const navItems = [
   { to: '/', label: 'Interactive Map', icon: MapIcon },
   { to: '/universities', label: 'University Directory', icon: Compass },
+  { to: '/statistics', label: 'Statistics', icon: BarChart3 },
 ];
 
 function isActive(path) {

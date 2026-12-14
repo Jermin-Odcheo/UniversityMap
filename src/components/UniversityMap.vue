@@ -45,9 +45,10 @@
       </button>
     </div>
 
-    <div v-if="notice || loadingTiles || plotting" role="status"
+
+    <div v-if="notice" role="status"
       class="absolute left-3 top-28 z-[390] max-w-[65%] rounded-lg bg-white px-3 py-2 text-xs text-slate-800 shadow">
-      {{ notice || (plotting ? 'Placing universities...' : 'Loading map...') }}
+      {{ notice }}
       <button v-if="notice" class="ml-2 underline" @click="notice = ''">Dismiss</button>
     </div>
     <a v-if="imagery" href="https://www.maptiler.com/" target="_blank" rel="noopener"
