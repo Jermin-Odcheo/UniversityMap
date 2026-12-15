@@ -12,6 +12,7 @@ const loading = ref(false);
 const loaded = ref(false);
 const error = ref(null);
 const selectedUniversityId = ref(null);
+const statistics = computed(() => computeUniversityStatistics(universities.value));
 
 export function useUniversities() {
   async function init() {
@@ -22,8 +23,8 @@ export function useUniversities() {
       const list = await loadEnrichedUniversities();
       universities.value = list;
       loaded.value = true;
-    } catch (err) {
-      error.value = err?.message || 'Failed to load university dataset.';
+    } catch {
+      error.value = 'Failed to load university dataset. Please reload the page.';
     } finally {
       loading.value = false;
     }
@@ -85,8 +86,6 @@ export function useUniversities() {
   function exportOverridesJson() {
     return JSON.stringify(loadLocalOverrides(), null, 2);
   }
-
-  const statistics = computed(() => computeUniversityStatistics(universities.value));
 
   return {
     universities,

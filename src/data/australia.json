@@ -1,0 +1,860 @@
+{
+  "year": 2024,
+  "retrieved": "2026-12-14",
+  "url": "https://www.education.gov.au/higher-education-statistics/resources/2024-section-2-all-students",
+  "institutions": {
+    "University of Adelaide": {
+      "state": "South Australia",
+      "domains": [
+        "adelaide.edu.au"
+      ],
+      "values": {
+        "students": 30504,
+        "bachelor": 18602,
+        "postgraduate": 11275,
+        "domestic": 20348,
+        "international": 10156,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Australian National University": {
+      "state": "Australian Capital Territory",
+      "domains": [
+        "anu.edu.au"
+      ],
+      "values": {
+        "students": 23778,
+        "bachelor": 12024,
+        "postgraduate": 11278,
+        "domestic": 14120,
+        "international": 9658,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Avondale University": {
+      "state": "New South Wales",
+      "domains": [
+        "avondale.edu.au"
+      ],
+      "values": {
+        "students": 1069,
+        "bachelor": 768,
+        "postgraduate": 258,
+        "domestic": 997,
+        "international": 72,
+        "disciplines": [
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Federation University Australia": {
+      "state": "Victoria",
+      "domains": [
+        "federation.edu.au"
+      ],
+      "values": {
+        "students": 12478,
+        "bachelor": 8514,
+        "postgraduate": 3260,
+        "domestic": 8472,
+        "international": 4006,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Bond University": {
+      "state": "Queensland",
+      "domains": [
+        "bond.edu.au"
+      ],
+      "values": {
+        "students": 5939,
+        "bachelor": 2525,
+        "postgraduate": 2534,
+        "domestic": 3636,
+        "international": 2303,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Architecture and Building",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Canberra": {
+      "state": "Australian Capital Territory",
+      "domains": [
+        "canberra.edu.au"
+      ],
+      "values": {
+        "students": 17676,
+        "bachelor": 10512,
+        "postgraduate": 6317,
+        "domestic": 13102,
+        "international": 4574,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Charles Darwin University": {
+      "state": "Northern Territory",
+      "domains": [
+        "cdu.edu.au"
+      ],
+      "values": {
+        "students": 12672,
+        "bachelor": 6782,
+        "postgraduate": 4149,
+        "domestic": 9013,
+        "international": 3659,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Charles Sturt University": {
+      "state": "New South Wales",
+      "domains": [
+        "csu.edu.au"
+      ],
+      "values": {
+        "students": 35003,
+        "bachelor": 21794,
+        "postgraduate": 8828,
+        "domestic": 31423,
+        "international": 3580,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Curtin University": {
+      "state": "Western Australia",
+      "domains": [
+        "curtin.edu.au"
+      ],
+      "values": {
+        "students": 56918,
+        "bachelor": 37371,
+        "postgraduate": 12563,
+        "domestic": 39902,
+        "international": 17016,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Deakin University": {
+      "state": "Victoria",
+      "domains": [
+        "deakin.edu.au"
+      ],
+      "values": {
+        "students": 59359,
+        "bachelor": 37242,
+        "postgraduate": 20937,
+        "domestic": 43255,
+        "international": 16104,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Edith Cowan University": {
+      "state": "Western Australia",
+      "domains": [
+        "ecu.edu.au"
+      ],
+      "values": {
+        "students": 30822,
+        "bachelor": 18385,
+        "postgraduate": 10927,
+        "domestic": 21343,
+        "international": 9479,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Griffith University": {
+      "state": "Queensland",
+      "domains": [
+        "griffith.edu.au"
+      ],
+      "values": {
+        "students": 44514,
+        "bachelor": 30328,
+        "postgraduate": 12855,
+        "domestic": 35878,
+        "international": 8636,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "La Trobe University": {
+      "state": "Victoria",
+      "domains": [
+        "latrobe.edu.au"
+      ],
+      "values": {
+        "students": 37480,
+        "bachelor": 24375,
+        "postgraduate": 11186,
+        "domestic": 28329,
+        "international": 9151,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Monash University": {
+      "state": "Victoria",
+      "domains": [
+        "monash.edu",
+        "monash.edu.au"
+      ],
+      "values": {
+        "students": 93159,
+        "bachelor": 57106,
+        "postgraduate": 33331,
+        "domestic": 50907,
+        "international": 42252,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Macquarie University": {
+      "state": "New South Wales",
+      "domains": [
+        "mq.edu.au"
+      ],
+      "values": {
+        "students": 44849,
+        "bachelor": 32421,
+        "postgraduate": 10710,
+        "domestic": 33783,
+        "international": 11066,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Murdoch University": {
+      "state": "Western Australia",
+      "domains": [
+        "murdoch.edu.au",
+        "student.murdoch.edu.au"
+      ],
+      "values": {
+        "students": 24744,
+        "bachelor": 15120,
+        "postgraduate": 8514,
+        "domestic": 10546,
+        "international": 14198,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Newcastle": {
+      "state": "New South Wales",
+      "domains": [
+        "newcastle.edu.au"
+      ],
+      "values": {
+        "students": 34808,
+        "bachelor": 22881,
+        "postgraduate": 8552,
+        "domestic": 29045,
+        "international": 5763,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Batchelor Institute of Indigenous Tertiary Education": {
+      "state": "Northern Territory",
+      "domains": [
+        "nt.gov.au"
+      ],
+      "values": {
+        "students": 23,
+        "bachelor": 0,
+        "postgraduate": 23,
+        "domestic": 23,
+        "international": 0,
+        "disciplines": [
+          "Society and Culture"
+        ]
+      }
+    },
+    "Queensland University of Technology": {
+      "state": "Queensland",
+      "domains": [
+        "qut.edu.au"
+      ],
+      "values": {
+        "students": 52423,
+        "bachelor": 36480,
+        "postgraduate": 13869,
+        "domestic": 42808,
+        "international": 9615,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Southern Cross University": {
+      "state": "New South Wales",
+      "domains": [
+        "scu.edu.au"
+      ],
+      "values": {
+        "students": 18348,
+        "bachelor": 9939,
+        "postgraduate": 6725,
+        "domestic": 12822,
+        "international": 5526,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts",
+          "Food, Hospitality and Personal Services"
+        ]
+      }
+    },
+    "Swinburne University of Technology": {
+      "state": "Victoria",
+      "domains": [
+        "swin.edu.au"
+      ],
+      "values": {
+        "students": 45354,
+        "bachelor": 34567,
+        "postgraduate": 8182,
+        "domestic": 29072,
+        "international": 16282,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of New England": {
+      "state": "New South Wales",
+      "domains": [
+        "une.edu.au"
+      ],
+      "values": {
+        "students": 19355,
+        "bachelor": 11916,
+        "postgraduate": 5538,
+        "domestic": 18252,
+        "international": 1103,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Melbourne": {
+      "state": "Victoria",
+      "domains": [
+        "unimelb.edu",
+        "unimelb.edu.au"
+      ],
+      "values": {
+        "students": 75513,
+        "bachelor": 32513,
+        "postgraduate": 42044,
+        "domestic": 42524,
+        "international": 32989,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of South Australia": {
+      "state": "South Australia",
+      "domains": [
+        "unisa.edu.au"
+      ],
+      "values": {
+        "students": 33887,
+        "bachelor": 24459,
+        "postgraduate": 7381,
+        "domestic": 27675,
+        "international": 6212,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Wollongong": {
+      "state": "New South Wales",
+      "domains": [
+        "uow.edu.au",
+        "uowmail.edu.au"
+      ],
+      "values": {
+        "students": 34931,
+        "bachelor": 23754,
+        "postgraduate": 9709,
+        "domestic": 18984,
+        "international": 15947,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Queensland": {
+      "state": "Queensland",
+      "domains": [
+        "uq.edu.au"
+      ],
+      "values": {
+        "students": 57130,
+        "bachelor": 34152,
+        "postgraduate": 22134,
+        "domestic": 34827,
+        "international": 22303,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of the Sunshine Coast": {
+      "state": "Queensland",
+      "domains": [
+        "usc.edu.au"
+      ],
+      "values": {
+        "students": 18850,
+        "bachelor": 14728,
+        "postgraduate": 1628,
+        "domestic": 16609,
+        "international": 2241,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Southern Queensland": {
+      "state": "Queensland",
+      "domains": [
+        "usq.edu.au"
+      ],
+      "values": {
+        "students": 20543,
+        "bachelor": 12233,
+        "postgraduate": 4459,
+        "domestic": 18504,
+        "international": 2039,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Sydney": {
+      "state": "New South Wales",
+      "domains": [
+        "sydney.edu.au",
+        "usyd.edu.au",
+        "uni.sydney.edu.au"
+      ],
+      "values": {
+        "students": 78825,
+        "bachelor": 41660,
+        "postgraduate": 35793,
+        "domestic": 38790,
+        "international": 40035,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Tasmania": {
+      "state": "Tasmania",
+      "domains": [
+        "utas.edu.au"
+      ],
+      "values": {
+        "students": 32009,
+        "bachelor": 13182,
+        "postgraduate": 11223,
+        "domestic": 26909,
+        "international": 5100,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Technology Sydney": {
+      "state": "New South Wales",
+      "domains": [
+        "uts.edu.au",
+        "student.uts.edu.au"
+      ],
+      "values": {
+        "students": 50257,
+        "bachelor": 34190,
+        "postgraduate": 15591,
+        "domestic": 37218,
+        "international": 13039,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "University of Western Australia": {
+      "state": "Western Australia",
+      "domains": [
+        "uwa.edu.au"
+      ],
+      "values": {
+        "students": 29495,
+        "bachelor": 16241,
+        "postgraduate": 12532,
+        "domestic": 19624,
+        "international": 9871,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Victoria University": {
+      "state": "Victoria",
+      "domains": [
+        "vu.edu.au"
+      ],
+      "values": {
+        "students": 34599,
+        "bachelor": 21461,
+        "postgraduate": 11304,
+        "domestic": 18868,
+        "international": 15731,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    },
+    "Torrens University Australia": {
+      "state": "South Australia",
+      "domains": [
+        "torrens.edu.au",
+        "tua.edu.au"
+      ],
+      "values": {
+        "students": 25439,
+        "bachelor": 11255,
+        "postgraduate": 7977,
+        "domestic": 14116,
+        "international": 11323,
+        "disciplines": [
+          "Information Technology",
+          "Architecture and Building",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts",
+          "Food, Hospitality and Personal Services"
+        ]
+      }
+    },
+    "Western Sydney University": {
+      "state": "New South Wales",
+      "domains": [
+        "westernsydney.edu.au"
+      ],
+      "values": {
+        "students": 47820,
+        "bachelor": 34280,
+        "postgraduate": 11134,
+        "domestic": 36130,
+        "international": 11690,
+        "disciplines": [
+          "Natural and Physical Sciences",
+          "Information Technology",
+          "Engineering and Related Technologies",
+          "Architecture and Building",
+          "Agriculture, Environmental and Related Studies",
+          "Health",
+          "Education",
+          "Management and Commerce",
+          "Society and Culture",
+          "Creative Arts"
+        ]
+      }
+    }
+  }
+}

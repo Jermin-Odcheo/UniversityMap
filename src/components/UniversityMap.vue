@@ -26,7 +26,7 @@
       <button
         type="button"
         class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white/95 text-slate-700 shadow-md backdrop-blur transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200 dark:hover:bg-slate-800"
-        title="Reset map to global view"
+        :title="universities[0]?.campusPoint ? 'Show all locations' : 'Reset map to global view'"
         aria-label="Reset map view"
         @click="resetView"
       >
@@ -101,6 +101,7 @@ const props = defineProps({
   universities: { type: Array, default: () => [] },
   selectedUniversity: { type: Object, default: null },
   isDark: { type: Boolean, default: false },
+  regionBounds: { type: Array, default: null },
   fitTriggerKey: { type: String, default: '' }
 });
 
@@ -305,6 +306,7 @@ function renderMarkers() {
       const isSelected = uni.id === selectedId;
       const marker = L.marker([latitude, longitude], {
         university: uni,
+        title: uni.name,
         riseOnHover: true,
         zIndexOffset: isSelected ? 1000 : 0,
         icon: createUniversityMarkerIcon(uni, isSelected)
@@ -352,8 +354,8 @@ function focusUniversity(uni) {
 }
 
 function fitToCurrentUniversities() {
-  if (!map || props.universities.length === 0) return;
-  const latLngs = props.universities
+  if (!map) return;
+  const latLngs = props.regionBounds ?? props.universities
     .filter(hasPoint)
     .map((u) => [u.location.latitude, u.location.longitude]);
   if (latLngs.length === 0) return;
@@ -367,6 +369,7 @@ function fitToCurrentUniversities() {
 
 function resetView() {
   if (!map) return;
+  if (props.universities[0]?.campusPoint) return fitToCurrentUniversities();
   map.flyTo([22, 12], 2, { duration: 0.7 });
 }
 
@@ -427,6 +430,7 @@ watch(
 
 onMounted(() => {
   initMap();
+  if (props.fitTriggerKey) fitToCurrentUniversities();
   document.addEventListener('fullscreenchange', onFullscreenChange);
 });
 

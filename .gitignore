@@ -4,4 +4,12 @@ dist
 *.local
 scripts/cache/*.tmp
 _hipo_tmp.json
-.env.local
+.env
+.env.*
+!.env.example
+.idea/
+*.log
+__pycache__/
+scripts/cache/profiles/
+/.data-refresh/
+/src/data/*.json.tmp

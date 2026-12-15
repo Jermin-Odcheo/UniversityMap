@@ -98,9 +98,9 @@ export function buildUniversityPopupHtml(university) {
     ${campus ? `<div style="margin-top:6px;font-size:12px;color:#64748b;">${campus}</div>` : ''}
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;">
-      <button type="button" data-view-details-id="${escapeHtml(university.id)}" style="background:transparent;color:inherit;border:1px solid rgba(148,163,184,0.45);border-radius:8px;padding:5px 12px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;">
+      ${university.campusPoint ? '' : `<button type="button" data-view-details-id="${escapeHtml(university.id)}" style="background:transparent;color:inherit;border:1px solid rgba(148,163,184,0.45);border-radius:8px;padding:5px 12px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;">
         View details
-      </button>
+      </button>`}
       ${
       website
           ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#64748b;text-decoration:underline;text-underline-offset:2px;">Visit website</a>`

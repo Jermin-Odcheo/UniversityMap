@@ -1,15 +1,14 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUTPUT_PATH = path.resolve(__dirname, '../src/data/universities.json');
+const OUTPUT_PATH = path.resolve('src/data/universities.json');
 const HIPO_RAW_URL =
   'https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json';
 
 async function fetchHipoDataset() {
   console.log(`Fetching Hipo dataset from ${HIPO_RAW_URL}...`);
   const response = await fetch(HIPO_RAW_URL, {
+    signal: AbortSignal.timeout(60000),
     headers: {
       'User-Agent': 'GlobalUniversityExplorer/1.0 (+https://github.com/Hipo/university-domains-list)'
     }

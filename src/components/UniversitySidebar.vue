@@ -89,88 +89,22 @@
     </div>
 
     <!-- Directory Tab -->
-    <div v-else class="flex flex-1 flex-col overflow-hidden">
-      <div
-        v-if="activeFilterCount > 0"
-        class="flex items-center justify-between border-b border-slate-100 bg-blue-50/70 px-3.5 py-1.5 text-[11px] text-blue-700 dark:border-slate-800 dark:bg-blue-950/30 dark:text-blue-300"
-      >
-        <span>{{ mappableCount.toLocaleString() }} mapped · {{ filteredUniversities.length.toLocaleString() }} total</span>
-        <button type="button" class="font-semibold underline" @click="$emit('clear-all')">
-          Reset
-        </button>
-      </div>
-
-      <div v-if="filteredUniversities.length === 0" class="flex flex-1 flex-col items-center justify-center p-6 text-center">
-        <SearchX class="h-8 w-8 text-slate-300 dark:text-slate-600" />
-        <p class="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300">No universities match</p>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Try clearing one or more active filters.
-        </p>
-      </div>
-
-      <div v-else class="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
-        <button
-          v-for="uni in visibleList"
-          :key="uni.id"
-          type="button"
-          class="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/70"
-          :class="
-            selectedId === uni.id
-              ? 'bg-blue-50/80 dark:bg-blue-950/40'
-              : ''
-          "
-          @click="$emit('select-university', uni)"
-        >
-          <span
-            class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-slate-900"
-            :class="statusDotClass(uni)"
-          ></span>
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-              {{ uni.name }}
-            </span>
-            <span class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span class="truncate">
-                {{ [uni.location.city, uni['state-province'], uni.normalizedCountry].filter(Boolean).join(', ') }}
-              </span>
-            </span>
-            <span class="mt-1 flex items-center gap-2 text-[11px]">
-              <span v-if="uni.domains[0]" class="truncate font-mono text-slate-400 dark:text-slate-500">
-                {{ uni.domains[0] }}
-              </span>
-              <span
-                v-if="!uni.hasCoordinates"
-                class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-              >
-                No coordinates
-              </span>
-              <span
-                v-else-if="uni.location.verified"
-                class="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-              >
-                Verified
-              </span>
-            </span>
-          </span>
-        </button>
-
-        <div v-if="visibleLimit < filteredUniversities.length" class="p-3 text-center">
-          <button
-            type="button"
-            class="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            @click="visibleLimit += 60"
-          >
-            Load more ({{ (filteredUniversities.length - visibleLimit).toLocaleString() }} remaining)
-          </button>
-        </div>
-      </div>
-    </div>
+    <UniversityResults
+      v-else
+      :filtered-universities="filteredUniversities"
+      :mappable-count="mappableCount"
+      :selected-id="selectedId"
+      :active-filter-count="activeFilterCount"
+      @select-university="$emit('select-university', $event)"
+      @clear-all="$emit('clear-all')"
+    />
   </aside>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
-import { PanelLeftClose, SearchX } from 'lucide-vue-next';
+import { ref } from 'vue';
+import { PanelLeftClose } from 'lucide-vue-next';
+import UniversityResults from './UniversityResults.vue';
 import UniversityFilters from './UniversityFilters.vue';
 
 const props = defineProps({
@@ -189,21 +123,4 @@ const props = defineProps({
 defineEmits(['select-university', 'clear-all', 'collapse']);
 
 const activeTab = ref(props.startWithFilters ? 'filters' : 'directory');
-const visibleLimit = ref(60);
-
-watch(
-  () => props.filteredUniversities,
-  () => {
-    visibleLimit.value = 60;
-  }
-);
-
-const visibleList = computed(() => props.filteredUniversities.slice(0, visibleLimit.value));
-
-function statusDotClass(uni) {
-  if (!uni.hasCoordinates) return 'bg-slate-400';
-  if (uni.location.verified) return 'bg-emerald-500';
-  if (uni.location.status === 'uncertain') return 'bg-amber-500';
-  return 'bg-blue-500';
-}
 </script>

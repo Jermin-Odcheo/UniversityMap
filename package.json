@@ -8,11 +8,17 @@
     "dev": "vite",
     "build": "vite build && node scripts/build-seo.js",
     "preview": "vite preview",
-    "fetch-hipo": "node scripts/fetch-hipo.js",
-    "enrich": "node scripts/enrich-universities.js",
+    "data:refresh": "node scripts/data/refresh.js",
+    "fetch-hipo": "node scripts/data/fetch-hipo.js",
+    "profiles:au": "python scripts/data/import-australia.py",
+    "profiles:types": "node scripts/data/profile-types.js",
+    "profiles:bulk": "node scripts/data/profile-bulk.js",
+    "profiles:ipeds": "python scripts/data/import-ipeds.py",
+    "profiles": "node scripts/data/enrich-profiles.js",
+    "enrich": "node scripts/data/enrich-universities.js",
     "test": "node --test tests/*.test.js",
     "start": "node scripts/serve.js",
-    "seo:update-slugs": "node scripts/update-seo-slugs.js"
+    "seo:update-slugs": "node scripts/data/update-seo-slugs.js"
   },
   "dependencies": {
     "chart.js": "^4.4.7",
@@ -27,6 +33,7 @@
     "@vitejs/plugin-vue": "^5.2.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.4.6"
   }
 }

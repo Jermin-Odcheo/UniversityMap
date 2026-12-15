@@ -16,7 +16,7 @@ async function startMap() {
   started = true;
   // Start the dataset request alongside Vue and Leaflet, only on map routes.
   const path = location.pathname.replace(/\/$/, '');
-  const needsMap = !path || /^\/universities\/[^/]+(?:\/page\/[^/]+)?$|^\/university\/[^/]+$/.test(path);
+  const needsMap = !path || /^\/universities\/[^/]+(?:\/page\/[^/]+)?$/.test(path);
   const dataReady = needsMap
     ? import('./composables/useUniversities.js').then(({ useUniversities }) => useUniversities().init())
     : undefined;
@@ -27,7 +27,7 @@ async function startMap() {
   if (needsMap) document.getElementById('app').classList.add('map-ready');
 }
 // The homepage opens the map immediately; directory pages defer it until approached.
-if (!['/', '/universities', '/universities/', '/statistics', '/statistics/'].includes(location.pathname) && 'IntersectionObserver' in window && document.getElementById('seo-content')) {
+if (!document.getElementById('profile-data') && !['/', '/universities', '/universities/', '/statistics', '/statistics/'].includes(location.pathname) && 'IntersectionObserver' in window && document.getElementById('seo-content')) {
   const observer = new IntersectionObserver(entries => {
     if (entries.some(e => e.isIntersecting)) { observer.disconnect(); startMap(); }
   }, { rootMargin: '300px' });

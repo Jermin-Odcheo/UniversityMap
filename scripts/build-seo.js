@@ -1,3 +1,4 @@
+import { records, loader } from './data/profile-data.js';
 import { statisticsContent, statisticsTitle, statisticsDescription } from '../src/utils/statisticsContent.js';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { buildCatalog, slugify, safeWebsite } from '../src/utils/seoCatalog.js';
@@ -7,7 +8,8 @@ import { homeContent, directoryContent, directoryDescription, directorySources, 
 
 const origin = new URL(process.env.SITE_URL || 'https://uni-map.dev').origin;
 if (!origin.startsWith('https://')) throw new Error('SITE_URL must use HTTPS');
-const data = JSON.parse(await readFile('src/data/universities_enriched.json', 'utf8'));
+const data = records();
+const loadProfile = loader();
 const slugRegistry = JSON.parse(await readFile('src/data/university-seo-slugs.json', 'utf8'));
 const catalog = buildCatalog(data, slugRegistry);
 const template = await readFile('dist/index.html', 'utf8');
@@ -15,15 +17,15 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const link = (url, name) => `<a href="${esc(url)}">${esc(name)}</a>`;
 const list = items => `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>`;
 const urls = [];
-const profileById = new Map(catalog.profiles.map(p => [p.location.wikidataId, p]));
+
 const countryUrl = c => `/universities/${c.slug}`;
-const profileUrl = p => `/university/${p.slug}`;
+
 const sourceText = directorySources;
 
 function breadcrumb(items) {
   return `<nav aria-label="Breadcrumb">${items.map(([path, name]) => link(path, name)).join(' / ')}</nav>`;
 }
-async function page(path, title, description, body, { crumbs = [['/', 'UniMap']], schema = [], context = {}, noindex = false } = {}) {
+async function page(path, title, description, body, { crumbs = [['/', 'UniMap']], schema = [], context = {}, profile, noindex = false } = {}) {
   const url = origin + path;
   const graph = [
     { '@type': 'Organization', '@id': origin + '/#organization', name: 'UniMap', url: origin },
@@ -37,10 +39,11 @@ async function page(path, title, description, body, { crumbs = [['/', 'UniMap']]
   const verification = process.env.GOOGLE_SITE_VERIFICATION;
   const isHomepage = path === '/';
   const isStatistics = path === '/statistics';
-  const article = `<article id="seo-content" class="seo-content">${isHomepage ? '' : breadcrumb(crumbs)}${body}${isHomepage ? '' : sourceText}<p>${link('/', 'World university map')} · ${link('/universities', 'Universities by country and continent')}${isStatistics ? '' : ' · ' + link('/statistics', 'World university statistics')}${isHomepage || isStatistics || path === '/universities' || noindex ? '' : ' · <a href="#app">Open interactive map and filters</a>'}</p></article>`;
-  const shell = isStatistics ? template.replace(/<div id="app">[\s\S]*?<\/noscript>\s*<\/div>/, '<div id="app"></div>') : template;
-  const html = shell.replace(/<title>.*?<\/title>/s, head + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : ''))
-    .replace('<!--seo-content-->', `${isHomepage ? '' : article}<script id="unimap-context" type="application/json">${JSON.stringify(context).replace(/</g,'\\u003c')}</script>`)
+  const article = `<article id="seo-content" class="seo-content">${isHomepage ? '' : breadcrumb(crumbs)}${body}${isHomepage ? '' : sourceText}<p>${link('/', 'World university map')} · ${link('/universities', 'Universities by country and continent')}${isStatistics ? '' : ' · ' + link('/statistics', 'World university statistics')}${isHomepage || isStatistics || path === '/universities' || profile || noindex ? '' : ' · <a href="#app">Open interactive map and filters</a>'}</p></article>`;
+  const shell = isStatistics || profile ? template.replace(/<div id="app">[\s\S]*?<\/noscript>\s*<\/div>/, '<div id="app"></div>') : template;
+  const payload = profile ? `<script id="profile-data" type="application/json">${JSON.stringify(profile).replace(/</g,'\\u003c')}</script>` : '';
+  const html = shell.replace(/<title>.*?<\/title>/s, () => head + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : ''))
+    .replace('<!--seo-content-->', () => `${payload}${isHomepage ? '' : article}<script id="unimap-context" type="application/json">${JSON.stringify(context).replace(/</g,'\\u003c')}</script>`)
     .replace('<!--seo-after-map-->', isHomepage ? article : '');
   const file = path === '/' ? 'dist/index.html' : path === '/404' ? 'dist/404.html' : `dist${path}/index.html`;
   await mkdir(file.slice(0,file.lastIndexOf('/')), { recursive: true });
@@ -70,22 +73,45 @@ for (const c of catalog.countries) {
   for(let n=1;n<=pages;n++) {
     const path = countryUrl(c)+(n===1?'':`/page/${n}`);
     const slice = records.slice((n-1)*60,n*60);
-    const items = slice.map(r=> { const p=profileById.get(r.location?.wikidataId); return `${p ? link(profileUrl(p),r.name) : esc(r.name)}${r.location?.city ? ' — '+esc(r.location.city):''}${safeWebsite(r) ? ' · '+link(safeWebsite(r),'Official website'):''}`; });
+    const items = slice.map(r=> { return `${link(r.path,r.name)}${r.location?.city ? ' — '+esc(r.location.city):''}${safeWebsite(r) ? ' · '+link(safeWebsite(r),'Official website'):''}`; });
     const suffix = n===1?'':` – Page ${n}`;
     const crumbs = [['/','UniMap'],['/universities','Directory'],['/universities/'+slugify(c.continent),c.continent],[countryUrl(c),c.name]];
     if(n>1) crumbs.push([path,`Page ${n}`]);
-    await page(path, `Universities in ${c.name}${suffix} – Interactive University Map | UniMap`, `Explore ${records.length} listed institutions in ${c.name} with UniMap. Browse university locations and official websites${n>1?`, page ${n} of ${pages}`:''}.`, `<h1>Universities in ${esc(c.name)}${suffix}</h1><p>Explore ${records.length} listed higher education institutions in ${esc(c.name)}, ${esc(c.continent)}. The dataset provides coordinates for ${mapped} institutions and city information covering ${cities.size} distinct city labels. ${link("#app", "Open the university map for "+c.name)} to search and filter by city, name or location availability.</p><h2>University listings${suffix}</h2>${list(items)}<nav aria-label="Listing pages">${Array.from({length:pages},(_,i)=> i+1===n?`<span aria-current="page">Page ${n}</span>`:link(countryUrl(c)+(i===0?'':`/page/${i+1}`),`Page ${i+1}`)).join(' · ')}</nav>`, {crumbs,context:{country:c.name},schema:[{'@type':'ItemList',itemListElement:slice.map((r,i)=>({'@type':'ListItem',position:(n-1)*60+i+1,name:r.name,...(profileById.has(r.location?.wikidataId)?{url:origin+profileUrl(profileById.get(r.location.wikidataId))}:{})}))}]});
+    await page(path, `Universities in ${c.name}${suffix} – Interactive University Map | UniMap`, `Explore ${records.length} listed institutions in ${c.name} with UniMap. Browse university locations and official websites${n>1?`, page ${n} of ${pages}`:''}.`, `<h1>Universities in ${esc(c.name)}${suffix}</h1><p>Explore ${records.length} listed higher education institutions in ${esc(c.name)}, ${esc(c.continent)}. The dataset provides coordinates for ${mapped} institutions and city information covering ${cities.size} distinct city labels. ${link("#app", "Open the university map for "+c.name)} to search and filter by city, name or location availability.</p><h2>University listings${suffix}</h2>${list(items)}<nav aria-label="Listing pages">${Array.from({length:pages},(_,i)=> i+1===n?`<span aria-current="page">Page ${n}</span>`:link(countryUrl(c)+(i===0?'':`/page/${i+1}`),`Page ${i+1}`)).join(' · ')}</nav>`, {crumbs,context:{country:c.name},schema:[{'@type':'ItemList',itemListElement:slice.map((r,i)=>({'@type':'ListItem',position:(n-1)*60+i+1,name:r.name,url:origin+r.path}))}]});
   }
 }
-for (const p of catalog.profiles) {
-  const l=p.location;
-  const country=catalog.countries.find(c=>c.slug===slugify(p.normalizedCountry));
-  const near=catalog.profiles.filter(q=>q!==p && q.alpha_two_code===p.alpha_two_code).map(q=>({q,d:(q.location.latitude-l.latitude)**2+(Math.cos(l.latitude*Math.PI/180)*(q.location.longitude-l.longitude))**2})).sort((a,b)=>a.d-b.d).slice(0,4);
-  const description=`Find ${p.name} in ${l.city}, ${p.normalizedCountry}. Explore its mapped location, listed official website and other university profiles in the same country.`;
-  await page(profileUrl(p), `${p.name}, ${p.normalizedCountry} – Location & Map | UniMap`, description, `<h1>${esc(p.name)}</h1><p>${esc(p.name)} is a higher education institution listed in the HIPO dataset in ${esc(l.city)}, ${esc(p.normalizedCountry)}. Its location was matched using ${esc(l.source || 'the enrichment dataset')}. This profile describes the available directory record; it does not assess accreditation or academic quality.</p><dl><dt>City</dt><dd>${esc(l.city)}</dd><dt>Country</dt><dd>${link(countryUrl(country),p.normalizedCountry)}</dd><dt>Coordinates</dt><dd>${l.latitude}, ${l.longitude}</dd><dt>Location confidence</dt><dd>${l.verified?'Manually verified':'High-confidence automated match; not manually verified'}</dd><dt>Official website</dt><dd>${link(safeWebsite(p),safeWebsite(p))}</dd><dt>Wikidata record</dt><dd>${link('https://www.wikidata.org/wiki/'+l.wikidataId,l.wikidataId)}</dd></dl><h2>Other mapped institutions nearby in this country</h2>${list(near.map(({q})=>link(profileUrl(q),q.name)+' — '+esc(q.location.city)))}<p>Suggestions use straight-line coordinate proximity within this country, not travel distance.</p>`, {context:{country:p.normalizedCountry,wikidataId:l.wikidataId},crumbs:[['/','UniMap'],['/universities','Directory'],[countryUrl(country),p.normalizedCountry],[profileUrl(p),p.name]],schema:[{'@type':'CollegeOrUniversity','@id':origin+profileUrl(p)+'#institution',name:p.name,url:safeWebsite(p),sameAs:['https://www.wikidata.org/wiki/'+l.wikidataId],address:{'@type':'PostalAddress',addressLocality:l.city,addressCountry:p.alpha_two_code},geo:{'@type':'GeoCoordinates',latitude:l.latitude,longitude:l.longitude}}]});
+async function profilePage(record) {
+  const p = loadProfile(record);
+  const { fields, points, path, name, country, website } = p;
+  const countryPath = path.slice(0,path.lastIndexOf('/'));
+  const links = Object.values(fields).filter(f=>f.url).map(f=>link(f.url,f.source));
+  const body = [
+    `<h1>${esc(name)}</h1><p>${esc(p.place)}</p>`,
+    fields.description && `<p>${esc(fields.description.value)}</p>`,
+    website && link(website,'Official website'),
+    fields.founded && `<p>Inception · ${esc(fields.founded.value)}</p>`,
+    fields.students && `<p>Students · ${fields.students.value} (${fields.students.year}) · ${link(fields.students.url,fields.students.source)}</p>`,
+    points.length ? list(points.map(pt=>esc([pt.name,pt.address,pt.latitude,pt.longitude].filter(v=>v!=null).join(', ')))) : '',
+    links.length ? '<h2>Sources</h2>'+list([...new Set(links)]) : ''
+  ].filter(Boolean).join('');
+  const schema = [{
+    '@type':'CollegeOrUniversity','@id':origin+path+'#institution',name,url:website || origin+path,
+    address:{'@type':'PostalAddress',addressCountry:record.alpha_two_code,addressRegion:record['state-province'] || undefined,addressLocality:points[0]?.city || fields.city?.value},
+    sameAs:[fields.wikidata?.url,fields.wikipedia?.url,fields.ror?.url].filter(Boolean),
+    foundingDate:fields.founded?.value, description:fields.description?.value,
+    geo:points.map(({latitude,longitude})=>({'@type':'GeoCoordinates',latitude,longitude}))
+  }];
+  await page(path,p.title,p.description,body,{profile:p,schema,crumbs:[['/','UniMap'],['/universities','Directory'],[countryPath,country],[path,name]]});
+}
+// Bound simultaneous filesystem operations on large directories.
+for (let i=0; i<data.length; i+=32) await Promise.all(data.slice(i,i+32).map(profilePage));
+for (const {slug,path,name} of catalog.profiles) {
+  const dir = 'dist/university/'+slug;
+  await mkdir(dir,{recursive:true});
+  await writeFile(dir+'/index.html', `<!doctype html><meta charset="utf-8"><title>${esc(name)}</title><link rel="canonical" href="${origin+path}"><meta http-equiv="refresh" content="0;url=${path}">${link(path,name)}`);
 }
 await page('/404','Page Not Found | UniMap','This UniMap page could not be found. Browse the global university directory.', '<h1>Page not found</h1><p>Explore the university directory to find a country or institution.</p>', {noindex:true});
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u=>`<url><loc>${esc(u)}</loc></url>`).join('')}</urlset>`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
-await writeFile('dist/seo-manifest.json', JSON.stringify({origin,pages:urls.length,countries:catalog.countries.length,profiles:catalog.profiles.length}));
-console.log(`SEO: ${urls.length} canonical pages, ${catalog.countries.length} countries, ${catalog.profiles.length} profiles at ${origin}`);
+await writeFile('dist/seo-manifest.json', JSON.stringify({origin,pages:urls.length,countries:catalog.countries.length,profiles:data.length}));
+console.log(`SEO: ${urls.length} canonical pages, ${catalog.countries.length} countries, ${data.length} profiles at ${origin}`);

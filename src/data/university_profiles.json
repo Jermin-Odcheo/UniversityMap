@@ -1,0 +1,1049 @@
+{
+  "/universities/australia/university-of-melbourne": {
+    "key": "[\"AU\",\"University of Melbourne\",[\"unimelb.edu\",\"unimelb.edu.au\"]]",
+    "fields": {
+      "wikidata": {
+        "value": "Q319078",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "description": {
+        "value": "Australian public university located in Melbourne, Victoria, Australia",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "aliases": {
+        "value": [
+          "Melbourne University",
+          "The University of Melbourne",
+          "UMelb",
+          "Melbourne Uni",
+          "UniMelb"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "acronym": {
+        "value": [
+          "UniMelb",
+          "墨大"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "founded": {
+        "value": "1853",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "students": {
+        "value": 77162,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078#P2196",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false,
+        "year": 2024,
+        "reference": "https://about.unimelb.edu.au/strategy/annual-reports/2024-annual-report"
+      },
+      "rank:ShanghaiRanking · ARWU": {
+        "value": 38,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078#P1352",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.shanghairanking.com/rankings/arwu/2025"
+      },
+      "rank:QS World University Rankings": {
+        "value": 19,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078#P1352",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.topuniversities.com/world-university-rankings/2026"
+      },
+      "rank:Times Higher Education World University Rankings": {
+        "value": 37,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078#P1352",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.timeshighereducation.com/world-university-rankings/2026/world-ranking"
+      },
+      "type": {
+        "value": [
+          "public university"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "ownership": {
+        "value": "public",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "coordinates": {
+        "value": [
+          {
+            "latitude": -37.7963,
+            "longitude": 144.9614,
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q319078#P625"
+          }
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q319078",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "wikipedia": {
+        "value": "University of Melbourne",
+        "source": "Wikidata",
+        "url": "https://en.wikipedia.org/wiki/University_of_Melbourne",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "background": {
+        "value": "The University of Melbourne (UniMelb) is a public research university located in Melbourne, Victoria, Australia. Founded in 1853, it is Australia's second oldest university and the oldest in the state of Victoria. Its main campus is located in Parkville, an inner suburb north of Melbourne's central business district, with several other campuses located across the state of Victoria.",
+        "source": "Wikipedia contributors",
+        "url": "https://en.wikipedia.org/wiki/University_of_Melbourne",
+        "retrieved": "2026-12-14T13:34:15.996Z",
+        "verified": false
+      },
+      "cover": {
+        "value": "https://upload.wikimedia.org/wikipedia/commons/6/66/Trinity_college_university_of_melbourne.jpg",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Trinity_college_university_of_melbourne.jpg",
+        "retrieved": "2026-12-14T13:34:17.258Z",
+        "verified": false,
+        "artist": "Biatch at English Wikipedia",
+        "license": "Public domain"
+      },
+      "ror": {
+        "value": "01ej9dk98",
+        "source": "Wikidata",
+        "url": "https://ror.org/01ej9dk98",
+        "retrieved": "2026-12-14T13:31:09.417Z",
+        "verified": false
+      },
+      "city": {
+        "value": "Melbourne",
+        "source": "ROR",
+        "url": "https://ror.org/01ej9dk98",
+        "retrieved": "2026-12-14T13:34:18.745Z",
+        "verified": false
+      },
+      "topics": {
+        "value": [
+          "Dementia and Cognitive Impairment Research",
+          "Schizophrenia research and treatment",
+          "T-cell and B-cell Immunology",
+          "Particle physics theoretical and experimental studies",
+          "Alzheimer's disease research and treatments",
+          "Mental Health Treatment and Access"
+        ],
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I165779595",
+        "retrieved": "2026-12-14T13:34:19.867Z",
+        "verified": false
+      },
+      "works": {
+        "value": 357354,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I165779595",
+        "retrieved": "2026-12-14T13:34:19.867Z",
+        "verified": false
+      },
+      "citations": {
+        "value": 14753001,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I165779595",
+        "retrieved": "2026-12-14T13:34:19.867Z",
+        "verified": false
+      }
+    }
+  },
+  "/universities/canada/university-of-toronto": {
+    "key": "[\"CA\",\"University of Toronto\",[\"utoronto.ca\",\"toronto.edu\"]]",
+    "fields": {
+      "wikidata": {
+        "value": "Q180865",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "description": {
+        "value": "public research university in Ontario, Canada",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "aliases": {
+        "value": [
+          "UToronto",
+          "U of T",
+          "Univ. of Toronto",
+          "utoronto.ca",
+          "UofT",
+          "U. of T.",
+          "The University of Toronto",
+          "King's College"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "official": {
+        "value": [
+          "University of Toronto"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "previous": {
+        "value": [
+          "King's College"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "acronym": {
+        "value": [
+          "U of T"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "founded": {
+        "value": "1827-03-15",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "students": {
+        "value": 102431,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865#P2196",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.utoronto.ca/about-u-of-t/quick-facts"
+      },
+      "rank:ShanghaiRanking · ARWU": {
+        "value": 24,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865#P1352",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.shanghairanking.com/rankings/arwu/2025"
+      },
+      "rank:QS World University Rankings": {
+        "value": 29,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865#P1352",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.topuniversities.com/world-university-rankings/2026"
+      },
+      "rank:Times Higher Education World University Rankings": {
+        "value": 22,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865#P1352",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.timeshighereducation.com/world-university-rankings/2026/world-ranking"
+      },
+      "type": {
+        "value": [
+          "public research university",
+          "collegiate university",
+          "university in Ontario"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "ownership": {
+        "value": "public",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "faculties": {
+        "value": [
+          "Temerty Faculty of Medicine",
+          "University of Toronto Faculty of Arts and Science",
+          "University of Toronto Faculty of Information",
+          "Rotman School of Management",
+          "University of Toronto Faculty of Applied Science and Engineering",
+          "University of Toronto Faculty of Dentistry",
+          "University of Toronto School of Graduate Studies",
+          "John H. Daniels Faculty of Architecture, Landscape, and Design",
+          "Lawrence Bloomberg Faculty of Nursing",
+          "Henry N.R. Jackman Faculty of Law",
+          "Factor-Inwentash Faculty of Social Work",
+          "University of Toronto Faculty of Kinesiology and Physical Education",
+          "University of Toronto School of Continuing Studies",
+          "Dalla Lana School of Public Health",
+          "Leslie Dan Faculty of Pharmacy"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "coordinates": {
+        "value": [
+          {
+            "latitude": 43.662917,
+            "longitude": -79.395746,
+            "name": "University of Toronto St. George",
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q180865#P625"
+          },
+          {
+            "latitude": 43.54833333333333,
+            "longitude": -79.66333333333333,
+            "name": "University of Toronto Mississauga",
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q180865#P625"
+          },
+          {
+            "latitude": 43.783611111111114,
+            "longitude": -79.18555555555555,
+            "name": "University of Toronto Scarborough",
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q180865#P625"
+          }
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q180865",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "wikipedia": {
+        "value": "University of Toronto",
+        "source": "Wikidata",
+        "url": "https://en.wikipedia.org/wiki/University_of_Toronto",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "background": {
+        "value": "The University of Toronto is a public research university with three main campuses in Toronto and Mississauga, Ontario, Canada. It is the oldest institution of higher learning in Ontario, founded by royal charter in 1827 as King's College. Originally controlled by the Church of England, the university assumed its present name in 1850 upon becoming a secular institution.",
+        "source": "Wikipedia contributors",
+        "url": "https://en.wikipedia.org/wiki/University_of_Toronto",
+        "retrieved": "2026-12-14T13:34:51.873Z",
+        "verified": false
+      },
+      "cover": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Facing_North.jpg/1920px-Facing_North.jpg",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Facing_North.jpg",
+        "retrieved": "2026-12-14T13:34:53.339Z",
+        "verified": false,
+        "artist": "KTMAR",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+      },
+      "ror": {
+        "value": "03dbr7087",
+        "source": "Wikidata",
+        "url": "https://ror.org/03dbr7087",
+        "retrieved": "2026-12-14T13:31:10.350Z",
+        "verified": false
+      },
+      "city": {
+        "value": "Toronto",
+        "source": "ROR",
+        "url": "https://ror.org/03dbr7087",
+        "retrieved": "2026-12-14T13:34:54.820Z",
+        "verified": false
+      },
+      "topics": {
+        "value": [
+          "Innovations in Medical Education",
+          "Dementia and Cognitive Impairment Research",
+          "Neuroscience and Neuropharmacology Research",
+          "Schizophrenia research and treatment",
+          "Substance Abuse Treatment and Outcomes",
+          "Stellar, planetary, and galactic studies"
+        ],
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I185261750",
+        "retrieved": "2026-12-14T13:34:55.981Z",
+        "verified": false
+      },
+      "works": {
+        "value": 595392,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I185261750",
+        "retrieved": "2026-12-14T13:34:55.981Z",
+        "verified": false
+      },
+      "citations": {
+        "value": 27910247,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I185261750",
+        "retrieved": "2026-12-14T13:34:55.981Z",
+        "verified": false
+      },
+      "osm": {
+        "value": [
+          {
+            "name": "University of Toronto Mississauga",
+            "latitude": 43.5502101,
+            "longitude": -79.6652315,
+            "address": "3359 Mississauga Road Mississauga",
+            "source": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/way/32875362"
+          },
+          {
+            "name": "University of Toronto St. George",
+            "latitude": 43.6619067,
+            "longitude": -79.3956785,
+            "address": "Toronto",
+            "source": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/relation/18447148"
+          },
+          {
+            "latitude": 43.6690768,
+            "longitude": -79.4255541,
+            "address": "60 Leonard Avenue",
+            "source": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/relation/20224402"
+          },
+          {
+            "name": "University of Toronto Scarborough",
+            "latitude": 43.7851996,
+            "longitude": -79.1865236,
+            "address": "1265 Military Trail Toronto",
+            "source": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/relation/21058560"
+          }
+        ],
+        "source": "OpenStreetMap contributors",
+        "url": "https://www.openstreetmap.org/copyright",
+        "retrieved": "2026-12-14T13:35:24.993Z",
+        "verified": false
+      }
+    }
+  },
+  "/universities/japan/university-of-tokyo": {
+    "key": "[\"JP\",\"University of Tokyo\",[\"u-tokyo.ac.jp\"]]",
+    "fields": {
+      "wikidata": {
+        "value": "Q7842",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "description": {
+        "value": "national university in Tokyo, Japan",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "aliases": {
+        "value": [
+          "Todai",
+          "Tōkyō Daigaku",
+          "UTokyo",
+          "The University of Tokyo",
+          "Tokyo University",
+          "Imperial College of Engineering, Tokyo"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "acronym": {
+        "value": [
+          "東大"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "founded": {
+        "value": "1877-04-12",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "students": {
+        "value": 28918,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842#P2196",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.u-tokyo.ac.jp/content/400265557.pdf"
+      },
+      "rank:ShanghaiRanking · ARWU": {
+        "value": 32,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842#P1352",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.shanghairanking.com/rankings/arwu/2025"
+      },
+      "rank:QS World University Rankings": {
+        "value": 36,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842#P1352",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.topuniversities.com/world-university-rankings/2026"
+      },
+      "rank:Times Higher Education World University Rankings": {
+        "value": 26,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842#P1352",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.timeshighereducation.com/world-university-rankings/2026/world-ranking"
+      },
+      "type": {
+        "value": [
+          "research university",
+          "national university"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "coordinates": {
+        "value": [
+          {
+            "latitude": 35.71339,
+            "longitude": 139.76232,
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q7842#P625"
+          }
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q7842",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "wikipedia": {
+        "value": "University of Tokyo",
+        "source": "Wikidata",
+        "url": "https://en.wikipedia.org/wiki/University_of_Tokyo",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "background": {
+        "value": "The University of Tokyo is a public research university in Bunkyō, Tokyo, Japan. Founded in 1877 as the nation's first modern university by the merger of several pre-westernisation era institutions, its direct precursors include the Tenmongata, founded in 1684, and the Shōheizaka Institute.",
+        "source": "Wikipedia contributors",
+        "url": "https://en.wikipedia.org/wiki/University_of_Tokyo",
+        "retrieved": "2026-12-14T13:35:26.658Z",
+        "verified": false
+      },
+      "cover": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Yasuda_Auditorium_-_Tokyo_University_3.jpg/1920px-Yasuda_Auditorium_-_Tokyo_University_3.jpg",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Yasuda_Auditorium_-_Tokyo_University_3.jpg",
+        "retrieved": "2026-12-14T13:35:27.874Z",
+        "verified": false,
+        "artist": "Kakidai",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "logo": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/University_of_Tokyo_logo_%282024%29.svg/330px-University_of_Tokyo_logo_%282024%29.svg.png",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:University_of_Tokyo_logo_(2024).svg",
+        "retrieved": "2026-12-14T13:35:28.989Z",
+        "verified": false,
+        "artist": "東京大学",
+        "license": "Public domain"
+      },
+      "ror": {
+        "value": "057zh3y96",
+        "source": "Wikidata",
+        "url": "https://ror.org/057zh3y96",
+        "retrieved": "2026-12-14T13:31:11.320Z",
+        "verified": false
+      },
+      "city": {
+        "value": "Tokyo",
+        "source": "ROR",
+        "url": "https://ror.org/057zh3y96",
+        "retrieved": "2026-12-14T13:35:30.775Z",
+        "verified": false
+      },
+      "topics": {
+        "value": [
+          "Physics of Superconductivity and Magnetism",
+          "Particle physics theoretical and experimental studies",
+          "Quantum Chromodynamics and Particle Interactions",
+          "Stellar, planetary, and galactic studies",
+          "Advanced Condensed Matter Physics",
+          "Galaxies: Formation, Evolution, Phenomena"
+        ],
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I74801974",
+        "retrieved": "2026-12-14T13:35:31.936Z",
+        "verified": false
+      },
+      "works": {
+        "value": 580527,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I74801974",
+        "retrieved": "2026-12-14T13:35:31.936Z",
+        "verified": false
+      },
+      "citations": {
+        "value": 17094625,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I74801974",
+        "retrieved": "2026-12-14T13:35:31.936Z",
+        "verified": false
+      }
+    }
+  },
+  "/universities/united-kingdom/university-of-oxford": {
+    "key": "[\"GB\",\"University of Oxford\",[\"oxford.ac.uk\",\"ox.ac.uk\"]]",
+    "fields": {
+      "wikidata": {
+        "value": "Q34433",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "description": {
+        "value": "collegiate research university in Oxford, England",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "aliases": {
+        "value": [
+          "Oxford University",
+          "Oxon.",
+          "Oxf",
+          "Universitas Oxoniensis",
+          "Oxford",
+          "Univ. of Oxford",
+          "The University of Oxford"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "acronym": {
+        "value": [
+          "Univ. Oxford"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "founded": {
+        "value": "1096",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "rank:ShanghaiRanking · ARWU": {
+        "value": 6,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433#P1352",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.shanghairanking.com/rankings/arwu/2025"
+      },
+      "rank:QS World University Rankings": {
+        "value": 4,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433#P1352",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.topuniversities.com/world-university-rankings/2026"
+      },
+      "rank:Times Higher Education World University Rankings": {
+        "value": 1,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433#P1352",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.timeshighereducation.com/world-university-rankings/2026/world-ranking"
+      },
+      "type": {
+        "value": [
+          "collegiate university",
+          "public university"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "ownership": {
+        "value": "public",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "coordinates": {
+        "value": [
+          {
+            "latitude": 51.755,
+            "longitude": -1.255,
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q34433#P625"
+          }
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q34433",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "wikipedia": {
+        "value": "University of Oxford",
+        "source": "Wikidata",
+        "url": "https://en.wikipedia.org/wiki/University_of_Oxford",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "background": {
+        "value": "The University of Oxford is a collegiate research university in Oxford, England. There is evidence of teaching as early as 1096, making it the oldest university in the English-speaking world and the world's second-oldest university in continuous operation. It grew rapidly from 1167, when Henry II prohibited English students from attending the University of Paris. After escalating conflict between students and the Oxford townspeople, some Oxford academics fled northeast to Cambridge, where they established the University of Cambridge in 1209. The two universities share many common features and are jointly referred to as Oxbridge.",
+        "source": "Wikipedia contributors",
+        "url": "https://en.wikipedia.org/wiki/University_of_Oxford",
+        "retrieved": "2026-12-14T13:32:14.553Z",
+        "verified": false
+      },
+      "cover": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/1_oxford_aerial_panorama_2016.jpg/1920px-1_oxford_aerial_panorama_2016.jpg",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:1_oxford_aerial_panorama_2016.jpg",
+        "retrieved": "2026-12-14T13:32:13.708Z",
+        "verified": false,
+        "artist": "Chensiyuan",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "logo": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/University_of_Oxford.svg/330px-University_of_Oxford.svg.png",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:University_of_Oxford.svg",
+        "retrieved": "2026-12-14T13:35:43.952Z",
+        "verified": false,
+        "artist": "University of Oxford",
+        "license": "Public domain"
+      },
+      "ror": {
+        "value": "052gg0110",
+        "source": "Wikidata",
+        "url": "https://ror.org/052gg0110",
+        "retrieved": "2026-12-14T13:31:06.549Z",
+        "verified": false
+      },
+      "city": {
+        "value": "Oxford",
+        "source": "ROR",
+        "url": "https://ror.org/052gg0110",
+        "retrieved": "2026-12-14T13:35:45.357Z",
+        "verified": false
+      },
+      "topics": {
+        "value": [
+          "Biographical and Historical Analysis",
+          "Historical Economic and Social Studies",
+          "Intergenerational and Educational Inequality Studies",
+          "Ancient and Medieval Archaeology Studies",
+          "Classical Antiquity Studies",
+          "Particle physics theoretical and experimental studies"
+        ],
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I40120149",
+        "retrieved": "2026-12-14T13:35:46.474Z",
+        "verified": false
+      },
+      "works": {
+        "value": 566684,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I40120149",
+        "retrieved": "2026-12-14T13:35:46.474Z",
+        "verified": false
+      },
+      "citations": {
+        "value": 28117289,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I40120149",
+        "retrieved": "2026-12-14T13:35:46.474Z",
+        "verified": false
+      },
+      "osm": {
+        "value": [
+          {
+            "name": "University of Oxford",
+            "latitude": 51.7001166,
+            "longitude": -1.4711642,
+            "address": "",
+            "source": "OpenStreetMap",
+            "url": "https://www.openstreetmap.org/relation/16193258"
+          }
+        ],
+        "source": "OpenStreetMap contributors",
+        "url": "https://www.openstreetmap.org/copyright",
+        "retrieved": "2026-12-14T13:36:12.603Z",
+        "verified": false
+      }
+    }
+  },
+  "/universities/united-states/harvard-university": {
+    "key": "[\"US\",\"Harvard University\",[\"harvard.edu\"]]",
+    "fields": {
+      "wikidata": {
+        "value": "Q13371",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "description": {
+        "value": "private university in Cambridge, Massachusetts",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "aliases": {
+        "value": [
+          "University of Harvard",
+          "Harvard Graduate School",
+          "harvard.edu",
+          "Harvard university",
+          "Kremlin on the Charles",
+          "New College, Cambridge, Massachusetts",
+          "Harvard U.",
+          "Harvard Univ.",
+          "Harvard.edu"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "official": {
+        "value": [
+          "Harvard University"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "acronym": {
+        "value": [
+          "Harvard Univ."
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "founded": {
+        "value": "1636-09-08",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "students": {
+        "value": 21189,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371#P2196",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false,
+        "year": 2024,
+        "reference": "https://www.harvard.edu/about-harvard/harvard-glance"
+      },
+      "rank:ShanghaiRanking · ARWU": {
+        "value": 1,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371#P1352",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false,
+        "year": 2025,
+        "reference": "https://www.shanghairanking.com/rankings/arwu/2025"
+      },
+      "rank:QS World University Rankings": {
+        "value": 5,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371#P1352",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.topuniversities.com/world-university-rankings/2026"
+      },
+      "rank:Times Higher Education World University Rankings": {
+        "value": 5,
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371#P1352",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false,
+        "year": 2026,
+        "reference": "https://www.timeshighereducation.com/world-university-rankings/2026/world-ranking"
+      },
+      "type": {
+        "value": [
+          "private university",
+          "research university",
+          "colonial colleges"
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "ownership": {
+        "value": "private",
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "coordinates": {
+        "value": [
+          {
+            "latitude": 42.374443888889,
+            "longitude": -71.116943888889,
+            "source": "Wikidata",
+            "url": "https://www.wikidata.org/wiki/Q13371#P625"
+          }
+        ],
+        "source": "Wikidata",
+        "url": "https://www.wikidata.org/wiki/Q13371",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "wikipedia": {
+        "value": "Harvard University",
+        "source": "Wikidata",
+        "url": "https://en.wikipedia.org/wiki/Harvard_University",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "background": {
+        "value": "Harvard University is a private Ivy League research university in Cambridge, Massachusetts, United States. Founded in 1636, and named Harvard College in 1639 in honor of its first benefactor, Puritan clergyman John Harvard, it is the oldest institution of higher learning in the United States. Its influence, wealth, and rankings have made it one of the most prestigious universities in the world.",
+        "source": "Wikipedia contributors",
+        "url": "https://en.wikipedia.org/wiki/Harvard_University",
+        "retrieved": "2026-12-14T13:33:41.159Z",
+        "verified": false
+      },
+      "cover": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Sanders_theater_2009y.JPG/1920px-Sanders_theater_2009y.JPG",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Sanders_theater_2009y.JPG",
+        "retrieved": "2026-12-14T13:33:42.397Z",
+        "verified": false,
+        "artist": "chensiyuan",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+      },
+      "logo": {
+        "value": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Harvard_University_logo.svg/330px-Harvard_University_logo.svg.png",
+        "source": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Harvard_University_logo.svg",
+        "retrieved": "2026-12-14T13:33:43.507Z",
+        "verified": false,
+        "artist": "Pierre la Rose",
+        "license": "Public domain"
+      },
+      "ror": {
+        "value": "03vek6s52",
+        "source": "Wikidata",
+        "url": "https://ror.org/03vek6s52",
+        "retrieved": "2026-12-14T13:31:07.193Z",
+        "verified": false
+      },
+      "city": {
+        "value": "Cambridge",
+        "source": "ROR",
+        "url": "https://ror.org/03vek6s52",
+        "retrieved": "2026-12-14T13:32:17.507Z",
+        "verified": false
+      },
+      "topics": {
+        "value": [
+          "T-cell and B-cell Immunology",
+          "Genetic Associations and Epidemiology",
+          "Genomics and Chromatin Dynamics",
+          "Dementia and Cognitive Impairment Research",
+          "Healthcare Policy and Management",
+          "Neuroscience and Neuropharmacology Research"
+        ],
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I136199984",
+        "retrieved": "2026-12-14T13:32:16.382Z",
+        "verified": false
+      },
+      "works": {
+        "value": 954205,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I136199984",
+        "retrieved": "2026-12-14T13:32:16.382Z",
+        "verified": false
+      },
+      "citations": {
+        "value": 67001519,
+        "source": "OpenAlex",
+        "url": "https://openalex.org/I136199984",
+        "retrieved": "2026-12-14T13:32:16.382Z",
+        "verified": false
+      }
+    }
+  }
+}

@@ -45,34 +45,14 @@
         </div>
 
         <!-- Mobile Filters / Directory Drawer Toggle -->
-        <button
-          type="button"
-          class="pointer-events-auto inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-3 text-xs font-semibold text-slate-700 shadow-lg backdrop-blur-md md:hidden dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
-          @click="mobileDrawerOpen = true"
-        >
-          <SlidersHorizontal class="h-4 w-4" />
-          <span>Filters</span>
-          <span
-            v-if="activeFilterCount > 0"
-            class="rounded-full bg-blue-600 px-1.5 text-[10px] font-bold text-white"
-          >
-            {{ activeFilterCount }}
-          </span>
-        </button>
+        <FilterToggle class="md:hidden" :active-filter-count="activeFilterCount" @click="mobileDrawerOpen = true" />
 
-        <div v-if="activeFilterCount" class="pointer-events-auto flex w-full min-w-0 items-center gap-2 text-xs">
-          <div class="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-xl bg-white/95 p-1.5 shadow-md dark:bg-slate-900/95">
-            <span aria-live="polite" class="whitespace-nowrap px-1 font-semibold text-slate-700 dark:text-slate-200">
-              {{ filteredUniversities.length.toLocaleString() }} results
-            </span>
-            <button type="button" class="shrink-0 px-1 text-blue-600 dark:text-blue-300" @click="handleClearFilters">Clear all</button>
-            <button v-for="chip in activeFilters" :key="chip.key" type="button"
-              :aria-label="'Remove ' + chip.label" @click="removeFilter(chip.key)"
-              class="flex shrink-0 items-center gap-1 rounded-lg bg-blue-50 px-2 py-1 text-blue-800 dark:bg-blue-950 dark:text-blue-200">
-              <span class="max-w-44 truncate">{{ chip.label }}</span><X class="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
+        <ActiveFilters
+          :active-filters="activeFilters"
+          :count="filteredUniversities.length"
+          @clear-all="handleClearFilters"
+          @remove="removeFilter"
+        />
       </div>
 
       <!-- Leaflet Interactive Map -->
@@ -82,6 +62,7 @@
         :selected-university="selectedUniversity"
         :is-dark="isDark"
         :fit-trigger-key="fitTriggerKey"
+        :region-bounds="bounds"
         @select-university="handleMarkerSelect"
         @view-details="handleViewDetailsById"
       />
@@ -146,9 +127,12 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { regionBounds, regionQuery } from '../utils/mapRegions.js';
 import { useRoute } from 'vue-router';
-import { X, PanelLeftOpen, SlidersHorizontal } from 'lucide-vue-next';
+import ActiveFilters from '../components/ActiveFilters.vue';
+import FilterToggle from '../components/FilterToggle.vue';
+import { PanelLeftOpen } from 'lucide-vue-next';
 import UniversityDetails from '../components/UniversityDetails.vue';
 import UniversityMap from '../components/UniversityMap.vue';
 import UniversitySearch from '../components/UniversitySearch.vue';
@@ -180,8 +164,15 @@ const {
   activeFilterCount,
   filteredUniversities,
   mappableUniversities,
+  applyMapQuery,
   clearAllFilters
 } = useUniversityFilters(universities);
+
+const bounds = computed(() => {
+  const narrowed = activeFilters.value.some(chip => !['continent', 'country'].includes(chip.key));
+  if (narrowed && mappableUniversities.value.length) return null;
+  return regionBounds(filters, universities.value, mappableUniversities.value.length > 0);
+});
 
 const mapRef = ref(null);
 const sidebarOpen = ref(true);
@@ -232,34 +223,22 @@ function handleClearFilters() {
   clearAllFilters();
 }
 
-async function applyRouteQueryParams() {
-  const context = JSON.parse(document.getElementById('unimap-context')?.textContent || '{}');
-  if (context.continent) filters.continent = context.continent;
-  if (context.country) filters.country = context.country;
-  if (typeof route.query.continent === 'string') {
-    filters.continent = route.query.continent;
-  }
-  if (typeof route.query.country === 'string') {
-    filters.country = route.query.country;
-  }
-  if (typeof route.query.q === 'string') {
-    searchInput.value = route.query.q;
-  }
-  // Apply country bounds before focusing the individual profile location.
-  await nextTick();
+const context = JSON.parse(document.getElementById('unimap-context')?.textContent || '{}');
+const initialRegion = route.params.region;
+watch(
+  [() => route.params.region, () => route.query],
+  ([region, query]) => {
+    const place = region === initialRegion && (context.country || context.continent)
+      ? context : regionQuery(region, universities.value);
+    applyMapQuery({ ...place, ...query });
+  },
+  { immediate: true }
+);
+
+onMounted(() => {
   if (context.wikidataId) {
     const university = universities.value.find(u => u.location.wikidataId === context.wikidataId);
     if (university) handleSelectUniversity(university);
   }
-}
-
-watch(
-  () => route.query,
-  () => applyRouteQueryParams(),
-  { deep: true }
-);
-
-onMounted(() => {
-  applyRouteQueryParams();
 });
 </script>

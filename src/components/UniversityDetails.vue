@@ -25,7 +25,8 @@
 
     <!-- Body -->
     <div class="flex-1 space-y-7 overflow-y-auto px-5 pb-6 pt-5 text-sm">
-      <!-- Actions -->
+      <a v-if="university.profilePath" :href="university.profilePath"
+         class="block rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white hover:bg-blue-700">View university profile</a>
       <div v-if="primaryUrl || university.hasCoordinates" class="flex gap-2">
         <a
             v-if="primaryUrl"

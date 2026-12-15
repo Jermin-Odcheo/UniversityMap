@@ -109,6 +109,27 @@ export function useUniversityFilters(universities) {
     return ranks.flat();
   });
 
+  const mapQuery = computed(() => {
+    const query = {};
+    if (searchInput.value.trim()) query.q = searchInput.value.trim();
+    for (const key of Object.keys(defaults)) {
+      if (filters[key] !== defaults[key]) query[key] = String(filters[key]);
+    }
+    return query;
+  });
+
+  function applyMapQuery(query) {
+    clearAllFilters();
+    if (typeof query.q === 'string') searchInput.value = query.q;
+    for (const [key, initial] of Object.entries(defaults)) {
+      const value = query[key];
+      if (typeof value !== 'string') continue;
+      if (key === 'verificationStatus' && !['all', 'has-coords', 'verified', 'auto-matched', 'uncertain', 'unmatched'].includes(value)) continue;
+      if (key === 'completeness' && !['complete', 'incomplete'].includes(value)) continue;
+      filters[key] = typeof initial === 'boolean' ? value === 'true' : value;
+    }
+  }
+
   function removeFilter(key) {
     if (key === 'query') searchInput.value = '';
     else filters[key] = defaults[key];
@@ -124,6 +145,6 @@ export function useUniversityFilters(universities) {
     activeFilterCount: computed(() => activeFilters.value.length),
     filteredUniversities,
     mappableUniversities: computed(() => filteredUniversities.value.filter(u => u.hasCoordinates)),
-    removeFilter, clearAllFilters
+    mapQuery, applyMapQuery, removeFilter, clearAllFilters
   };
 }

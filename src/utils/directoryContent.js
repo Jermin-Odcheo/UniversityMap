@@ -27,12 +27,12 @@ function continentRow(name, countries) {
   const region = countries.filter(c => c.continent === name);
   const records = region.flatMap(c => c.records);
   const mapped = records.filter(r => isValidLatLng(r.location?.latitude, r.location?.longitude));
-  return `<tr><th scope="row">${link('/universities/' + slugify(name), name)}</th>
+  return `<tr><th scope="row">${link('/universities/' + slugify(name) + '#app', name)}</th>
     <td>${region.length}</td><td>${number(records.length)}</td><td>${number(mapped.length)}</td></tr>`;
 }
 
 export function directoryContent({ countries }, recordCount) {
-  const listings = items => list(items.map(c => `${countryLink(c)} — ${number(c.records.length)} listed institutions`));
+  const listings = items => list(items.map(c => `${link('/universities/' + c.slug + '#app', c.name)} — ${number(c.records.length)} listed institutions`));
   return `<h1>Global University Directory</h1>
     <p>Browse universities by country and continent to find cities, university profiles and official websites. You can also ${link('/', 'open the interactive world university map')} to search by name or city.</p>
     <h2>Universities by continent</h2>
@@ -43,7 +43,7 @@ export function directoryContent({ countries }, recordCount) {
     </table></div>
     <h2>How to read the geographic distribution of universities</h2>
     <p>The heatmap shows where mapped institutions cluster at the current zoom level. A gap may mean that coordinates are missing. Listings without coordinates still appear in the directory.</p>
-    <p>UniMap draws on ${number(recordCount)} source records. Each directory combines entries that share a Wikidata identity. Coverage varies by country, so these counts describe UniMap’s listings and cannot establish the total number of universities worldwide.</p>
+    <p>UniMap draws on ${number(recordCount)} source records. Each source record has a profile. Some institutions have more than one listing. Coverage varies by country, so these counts describe UniMap’s listings and cannot establish the total number of universities worldwide.</p>
     <h2>Countries with the most listed institutions</h2>${listings(largestDirectories(countries))}
     <h2>Universities by country and territory</h2>${listings(countries)}`;
 }

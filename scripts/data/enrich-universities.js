@@ -1,6 +1,5 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import {
   extractClaimCoordsWithQualifiers,
   extractClaimEntityIds,
@@ -13,20 +12,18 @@ import {
   isEducationalWikidataEntity,
   searchWikidataEntities,
   sleep
-} from '../src/services/wikidataService.js';
-import { queryNominatimForUniversity } from '../src/services/geocodingService.js';
-import { isValidLatLng, normalizeLocation } from '../src/utils/coordinateValidator.js';
+} from '../../src/services/wikidataService.js';
+import { queryNominatimForUniversity } from '../../src/services/geocodingService.js';
+import { isValidLatLng, normalizeLocation } from '../../src/utils/coordinateValidator.js';
 import {
-  extractHost,
   getRegisteredBaseDomain,
   getUniversityHosts,
   normalizeName,
   scoreCandidateMatch
-} from '../src/utils/universityMatcher.js';
+} from '../../src/utils/universityMatcher.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, '../src/data');
-const CACHE_DIR = path.resolve(__dirname, 'cache');
+const DATA_DIR = path.resolve('src/data');
+const CACHE_DIR = path.resolve('scripts/cache');
 
 const INPUT_PATH = path.join(DATA_DIR, 'universities.json');
 const OVERRIDES_PATH = path.join(DATA_DIR, 'verified_overrides.json');
@@ -94,7 +91,8 @@ async function readJsonSafe(filePath, fallback) {
   try {
     const content = await fs.readFile(filePath, 'utf8');
     return JSON.parse(content);
-  } catch {
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
     return fallback;
   }
 }

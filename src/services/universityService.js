@@ -1,3 +1,5 @@
+import { profilePaths } from '../utils/profilePaths.js';
+import { isWebsite } from '../utils/seoCatalog.js';
 import { getContinent, normalizeCountryName } from '../utils/continents.js';
 import { isValidLatLng } from '../utils/coordinateValidator.js';
 
@@ -73,7 +75,7 @@ export function enrichClientRecord(raw, index, overrides = {}) {
     alpha_two_code: raw.alpha_two_code,
     'state-province': stateProvince,
     domains: Array.isArray(raw.domains) ? raw.domains : [],
-    web_pages: Array.isArray(raw.web_pages) ? raw.web_pages : [],
+    web_pages: Array.isArray(raw.web_pages) ? raw.web_pages.filter(isWebsite) : [],
     location,
     hasCoordinates: hasCoords,
     searchText: [
@@ -99,7 +101,8 @@ export async function loadEnrichedUniversities() {
     cachedDatasetPromise = import('../data/universities_enriched.json').then((mod) => {
       const data = Array.isArray(mod.default) ? mod.default : mod;
       const overrides = loadLocalOverrides();
-      return data.map((raw, index) => enrichClientRecord(raw, index, overrides));
+      const paths = profilePaths(data);
+      return data.map((raw, index) => ({ ...enrichClientRecord(raw, index, overrides), profilePath: paths[index] }));
     });
   }
   return cachedDatasetPromise;
