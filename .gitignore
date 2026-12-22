@@ -13,3 +13,22 @@ __pycache__/
 scripts/cache/profiles/
 /.data-refresh/
 /src/data/*.json.tmp
+
+# Generated enrichment diagnostics
+/scripts/cache/data-quality-report.json
+/scripts/cache/enrich-checkpoint.json
+
+# Test coverage
+/coverage/
+/.nyc_output/
+
+# Python bytecode and local environment
+*.py[cod]
+/.venv/
+
+# Editor backups and Windows thumbnails
+*.bak
+*.swp
+*.swo
+*~
+Thumbs.db

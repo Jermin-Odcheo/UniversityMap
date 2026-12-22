@@ -1,5 +1,7 @@
 <template>
-  <article class="seo-content" v-html="content"></article>
+  <div class="atlas">
+    <article class="sheet atlas-content" v-html="content"></article>
+  </div>
 </template>
 
 <script setup>

@@ -56,19 +56,55 @@
           <dd :class="row.mono ? 'font-mono text-[13px]' : ''">{{ row.value }}</dd>
         </div>
 
-        <div v-if="university.location.source" class="grid grid-cols-[6rem_1fr] gap-3">
+        <div v-if="university.location.source || wikidataId" class="grid grid-cols-[6rem_1fr] gap-3">
           <dt class="text-slate-500 dark:text-slate-400">Source</dt>
           <dd>
-            {{ university.location.source }}
+            {{ university.location.source || 'Wikidata' }}
             <a
-                v-if="university.location.wikidataId"
-                :href="`https://www.wikidata.org/wiki/${university.location.wikidataId}`"
+                v-if="wikidataId"
+                :href="wikidataUrl"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="ml-1 text-slate-500 underline underline-offset-2 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             >
-              {{ university.location.wikidataId }}
+              {{ wikidataId }}
             </a>
+          </dd>
+        </div>
+
+        <div v-if="dataSourceLabels.length" class="grid grid-cols-[6rem_1fr] gap-3">
+          <dt class="text-slate-500 dark:text-slate-400">Data Source</dt>
+          <dd class="flex flex-wrap gap-1.5">
+            <span
+              v-for="src in dataSourceLabels"
+              :key="src"
+              class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {{ src }}
+            </span>
+          </dd>
+        </div>
+
+        <div class="grid grid-cols-[6rem_1fr] gap-3">
+          <dt class="text-slate-500 dark:text-slate-400">Website</dt>
+          <dd>
+            <a
+                v-if="primaryUrl"
+                :href="primaryUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="break-all text-slate-700 underline decoration-slate-300 underline-offset-2 hover:decoration-slate-700 dark:text-slate-200 dark:decoration-slate-600 dark:hover:decoration-slate-200"
+            >
+              {{ displayUrl(primaryUrl) }}
+            </a>
+            <span v-else class="text-slate-400 dark:text-slate-500">N/A</span>
+          </dd>
+        </div>
+
+        <div class="grid grid-cols-[6rem_1fr] gap-3">
+          <dt class="text-slate-500 dark:text-slate-400">Domain</dt>
+          <dd :class="primaryDomain !== 'N/A' ? 'font-mono text-[13px]' : 'text-slate-400 dark:text-slate-500'">
+            {{ primaryDomain }}
           </dd>
         </div>
       </dl>
@@ -253,7 +289,16 @@ watch(
     { immediate: true }
 );
 
-const primaryUrl = computed(() => props.university.web_pages?.[0] ?? null);
+const primaryUrl = computed(() => props.university.web_pages?.[0] || null);
+const primaryDomain = computed(() => props.university.domains?.[0] || 'N/A');
+const wikidataId = computed(() => props.university.wikidata_id || props.university.location?.wikidataId || null);
+const wikidataUrl = computed(() => props.university.wikidata_url || (wikidataId.value ? `https://www.wikidata.org/wiki/${wikidataId.value}` : null));
+const dataSourceLabels = computed(() => {
+  const labels = [];
+  if (wikidataId.value) labels.push('Wikidata');
+  if (props.university.hipo?.matched) labels.push('Hipo');
+  return labels;
+});
 const campuses = computed(() => props.university.location?.campuses ?? []);
 
 const locationLine = computed(() => {
@@ -266,6 +311,8 @@ const details = computed(() => {
   const u = props.university;
   const rows = [
     { label: 'Continent', value: u.continent },
+    { label: 'Description', value: u.description },
+    { label: 'Established', value: u.established ? String(u.established) : null },
     { label: 'Campus', value: u.location.campus },
     { label: 'Address', value: u.location.address }
   ];

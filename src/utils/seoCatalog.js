@@ -6,14 +6,15 @@ export const isWebsite = url => typeof url === 'string' && /^https?:\/\/[^\s<>"'
 export const safeWebsite = record => (record.web_pages || []).find(isWebsite);
 export function profileEligible(record) {
   const l = record.location || {};
-  return Boolean(record.name && record.country && record.alpha_two_code && safeWebsite(record) && l.city && /^Q\d+$/.test(l.wikidataId || '') && isValidLatLng(l.latitude, l.longitude) && !l.needsManualVerification && l.status !== 'uncertain' && (l.verified || (l.matchConfidence === 'high' && ['domain+name', 'base-domain+name'].includes(l.matchMethod))));
+  const wid = record.wikidata_id || l.wikidataId || '';
+  return Boolean(record.name && record.country && record.alpha_two_code && safeWebsite(record) && l.city && /^Q\d+$/.test(wid) && isValidLatLng(l.latitude, l.longitude) && !l.needsManualVerification && l.status !== 'uncertain' && (l.verified || (record.hipo?.matched) || (l.matchConfidence === 'high' && ['domain+name', 'base-domain+name'].includes(l.matchMethod))));
 }
 export function buildCatalog(data, slugRegistry = {}) {
   const countries = new Map();
   const profiles = new Map();
   const namesByIdentity = new Map();
   for (const r of data) {
-    const id = r.location?.wikidataId;
+    const id = r.wikidata_id || r.location?.wikidataId;
     if (!id) continue;
     if (!namesByIdentity.has(id)) namesByIdentity.set(id, new Set());
     namesByIdentity.get(id).add(`${r.alpha_two_code}:${slugify(r.name)}`);
@@ -25,10 +26,10 @@ export function buildCatalog(data, slugRegistry = {}) {
     if (!key || !record.name || !/^[A-Z]{2}$/.test(record.alpha_two_code || '')) continue;
     if (!countries.has(key)) countries.set(key, { slug: key, name: country, continent: getContinent(record.alpha_two_code), records: [] });
     const entry = { ...record, normalizedCountry: country };
-    const identity = record.location?.wikidataId;
+    const identity = record.wikidata_id || record.location?.wikidataId;
     countries.get(key).records.push(entry);
     if (profileEligible(record) && namesByIdentity.get(identity)?.size === 1 && !profiles.has(identity)) {
-      entry.slug = slugRegistry[identity] || `${slugify(record.name) || 'institution'}-${key}-${record.location.wikidataId.toLowerCase()}`;
+      entry.slug = slugRegistry[identity] || `${slugify(record.name) || 'institution'}-${key}-${identity.toLowerCase()}`;
       profiles.set(identity, entry);
     }
   }

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <div class="min-h-screen bg-[var(--bg)] text-[color:var(--text)]">
     <Navbar :is-dark="isDark" :statistics="statistics" @toggle-theme="toggleTheme" />
 
     <div v-if="!isDirectory && error" class="mx-auto max-w-lg p-6">

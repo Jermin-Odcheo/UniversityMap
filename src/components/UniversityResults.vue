@@ -45,8 +45,8 @@
             </span>
           </span>
           <span class="mt-1 flex items-center gap-2 text-[11px]">
-            <span v-if="uni.domains[0]" class="truncate font-mono text-slate-400 dark:text-slate-500">
-              {{ uni.domains[0] }}
+            <span class="truncate font-mono text-slate-400 dark:text-slate-500">
+              {{ uni.domains?.[0] || 'N/A' }}
             </span>
             <span
               v-if="!uni.hasCoordinates"

@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-12-22T15:23:12.273Z",
+  "mode": "offline",
+  "universitiesRetrieved": 26744,
+  "skippedWithoutEntityName": 1691,
+  "excludedByPolicy": 5119,
+  "exclusionReasons": {
+    "research_only": 3982,
+    "primary_secondary_school": 524,
+    "university_department": 313,
+    "closed_or_defunct": 176,
+    "library": 69,
+    "academic_building": 43,
+    "university_hospital": 10,
+    "online_only": 1,
+    "student_accommodation": 1
+  },
+  "duplicatesMerged": 69,
+  "validCoordinates": 26337,
+  "missingCoordinates": 407,
+  "verifiedCount": 0,
+  "hipoTotalRecords": 10278,
+  "hipoMatchedUniversities": 8797,
+  "hipoUniqueRecordsMatched": 7489,
+  "hipoUnmatchedRecords": 2789,
+  "totalMapMarkers": 26337,
+  "institutionTypes": {
+    "university": 18027,
+    "higher_education": 8717
+  },
+  "matchMethods": {
+    "domain": 6884,
+    "fuzzy_name_country": 578,
+    "exact_name_country": 559,
+    "base_domain": 503,
+    "alias_name_country": 231,
+    "normalized_name_country": 42
+  },
+  "statusMatrix": {
+    "matched_hipo_true": 8544,
+    "matched_hipo_false": 17793,
+    "unmatched_hipo_true": 253,
+    "unmatched_hipo_false": 154
+  }
+}

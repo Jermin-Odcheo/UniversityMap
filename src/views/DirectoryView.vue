@@ -1,38 +1,40 @@
 <template>
-  <div id="directory-content">
-    <header class="seo-content !pb-0" v-html="heading"></header>
-    <section class="mx-auto max-w-[76rem] space-y-3 px-6" aria-label="Search and filter universities">
-      <p v-if="error" role="alert">Search is unavailable. Please reload to try again.</p>
-      <p v-else-if="!loaded" role="status">Loading university search...</p>
-      <template v-else>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="relative z-10 min-w-0 max-w-md flex-1">
-            <UniversitySearch v-model="searchInput" :results="filteredUniversities" @select-university="openProfile" />
+  <div class="atlas">
+    <div id="directory-content" class="sheet">
+      <header class="atlas-content" v-html="heading"></header>
+      <section class="directory-tools space-y-3" aria-label="Search and filter universities">
+        <p v-if="error" role="alert">Search is unavailable. Please reload to try again.</p>
+        <p v-else-if="!loaded" role="status">Loading university search...</p>
+        <template v-else>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative z-10 min-w-0 flex-[1_1_15rem]">
+              <UniversitySearch v-model="searchInput" :results="filteredUniversities" @select-university="openProfile" />
+            </div>
+            <FilterToggle :active-filter-count="activeFilterCount" :aria-expanded="filtersOpen"
+              aria-controls="directory-filters" @click="filtersOpen = !filtersOpen" />
+            <a v-if="activeFilterCount" :href="mapHref"
+              class="directory-map inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 sm:w-auto">
+              <MapPin class="h-4 w-4" /> View on map
+            </a>
           </div>
-          <FilterToggle :active-filter-count="activeFilterCount" :aria-expanded="filtersOpen"
-            aria-controls="directory-filters" @click="filtersOpen = !filtersOpen" />
-          <a v-if="activeFilterCount" :href="mapHref"
-            class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white hover:bg-blue-700 sm:w-auto">
-            <MapPin class="h-4 w-4" /> View on map
-          </a>
-        </div>
-        <ActiveFilters :active-filters="activeFilters" :count="filteredUniversities.length"
-          @clear-all="clearAllFilters" @remove="removeFilter" />
-        <div v-if="filtersOpen || activeFilterCount" class="flex flex-col gap-3 md:flex-row">
-          <div v-if="filtersOpen" id="directory-filters"
-            class="rounded-xl border border-slate-200 bg-white p-3.5 md:w-80 dark:border-slate-800 dark:bg-slate-900">
-            <UniversityFilters :filters="filters" :continents="continents" :countries="countries"
-              :states-provinces="statesProvinces" :cities="cities" :active-filter-count="activeFilterCount"
-              @clear-all="clearAllFilters" />
+          <ActiveFilters :active-filters="activeFilters" :count="filteredUniversities.length"
+            @clear-all="clearAllFilters" @remove="removeFilter" />
+          <div v-if="filtersOpen || activeFilterCount" class="flex flex-col gap-3 md:flex-row">
+            <div v-if="filtersOpen" id="directory-filters"
+              class="rounded-xl border border-slate-200 bg-white p-3.5 md:w-80 dark:border-slate-800 dark:bg-slate-900">
+              <UniversityFilters :filters="filters" :continents="continents" :countries="countries"
+                :states-provinces="statesProvinces" :cities="cities" :active-filter-count="activeFilterCount"
+                @clear-all="clearAllFilters" />
+            </div>
+            <div class="directory-results flex h-[65vh] min-w-0 flex-col rounded-xl border border-slate-200 bg-white md:flex-1 dark:border-slate-800 dark:bg-slate-900">
+              <UniversityResults :filtered-universities="filteredUniversities" :mappable-count="mappableUniversities.length"
+                :active-filter-count="activeFilterCount" @select-university="openProfile" @clear-all="clearAllFilters" />
+            </div>
           </div>
-          <div class="flex h-[65vh] min-w-0 flex-col rounded-xl border border-slate-200 bg-white md:flex-1 dark:border-slate-800 dark:bg-slate-900">
-            <UniversityResults :filtered-universities="filteredUniversities" :mappable-count="mappableUniversities.length"
-              :active-filter-count="activeFilterCount" @select-university="openProfile" @clear-all="clearAllFilters" />
-          </div>
-        </div>
-      </template>
-    </section>
-    <article v-show="!activeFilterCount" class="seo-content !pt-1" v-html="listings"></article>
+        </template>
+      </section>
+      <article v-show="!activeFilterCount" class="atlas-content" v-html="listings"></article>
+    </div>
   </div>
 </template>
 

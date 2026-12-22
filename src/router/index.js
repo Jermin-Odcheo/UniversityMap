@@ -9,6 +9,7 @@ const routes = [
     meta: { title: 'UniMap' }
   },
   { path: '/statistics', name: 'statistics', component: () => import('../views/StatisticsView.vue') },
+  { path: '/about', name: 'about', component: () => import('../views/AboutView.vue') },
   { path: '/universities', name: 'directory', component: () => import('../views/DirectoryView.vue') },
   { path: '/universities/:region', component: MapView },
   { path: '/universities/:region/page/:page', component: MapView },

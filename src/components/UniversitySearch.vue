@@ -59,7 +59,7 @@
           </span>
           <span class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{{ uni.location.city ? `${uni.location.city}, ` : '' }}{{ uni.normalizedCountry }}</span>
-            <span v-if="uni.domains[0]" class="text-slate-400 dark:text-slate-500">· {{ uni.domains[0] }}</span>
+            <span v-if="uni.domains?.[0]" class="text-slate-400 dark:text-slate-500">· {{ uni.domains[0] }}</span>
           </span>
         </span>
         <span

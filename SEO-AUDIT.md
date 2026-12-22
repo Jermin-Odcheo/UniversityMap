@@ -68,7 +68,12 @@ The initial JS bootstrap is approximately 3.2 kB (1.5 kB gzip); Vue runtime chun
 
 No Lighthouse, mobile browser rendering or field Core Web Vitals score is claimed. The browser preview could not connect to the local server; Node HTTP tests did connect successfully. Measure LCP, INP and CLS on the deployed HTTPS site on mobile and desktop. Lazy loading alone cannot establish a Core Web Vitals pass.
 
-## Verification performed
+## Verification performed during the original audit
+
+To check the current checkout, run `npm run build` followed by `npm test`.
+The SEO tests read the generated files in `dist/` and start a temporary
+loopback server. The filtering tests use the bundled university dataset.
+The following results describe the original audit.
 
 - Production Vite build and full static generation.
 - All generated canonical URLs checked for unique titles/descriptions, one static H1, parseable JSON-LD, and correct canonical metadata.

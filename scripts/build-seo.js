@@ -1,5 +1,6 @@
 import { records, loader } from './data/profile-data.js';
 import { statisticsContent, statisticsTitle, statisticsDescription } from '../src/utils/statisticsContent.js';
+import { aboutContent, aboutTitle, aboutDescription } from '../src/utils/aboutContent.js';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { buildCatalog, slugify, safeWebsite } from '../src/utils/seoCatalog.js';
 import { isValidLatLng } from '../src/utils/coordinateValidator.js';
@@ -39,8 +40,9 @@ async function page(path, title, description, body, { crumbs = [['/', 'UniMap']]
   const verification = process.env.GOOGLE_SITE_VERIFICATION;
   const isHomepage = path === '/';
   const isStatistics = path === '/statistics';
-  const article = `<article id="seo-content" class="seo-content">${isHomepage ? '' : breadcrumb(crumbs)}${body}${isHomepage ? '' : sourceText}<p>${link('/', 'World university map')} · ${link('/universities', 'Universities by country and continent')}${isStatistics ? '' : ' · ' + link('/statistics', 'World university statistics')}${isHomepage || isStatistics || path === '/universities' || profile || noindex ? '' : ' · <a href="#app">Open interactive map and filters</a>'}</p></article>`;
-  const shell = isStatistics || profile ? template.replace(/<div id="app">[\s\S]*?<\/noscript>\s*<\/div>/, '<div id="app"></div>') : template;
+  const isAbout = path === '/about';
+  const article = `<article id="seo-content" class="seo-content">${isHomepage ? '' : breadcrumb(crumbs)}${body}${isHomepage || isAbout ? '' : sourceText}<p>${link('/', 'World university map')} · ${link('/universities', 'Universities by country and continent')}${isStatistics ? '' : ' · ' + link('/statistics', 'World university statistics')}${isAbout ? '' : ' · ' + link('/about', 'About UniMap')}${isHomepage || isStatistics || isAbout || path === '/universities' || profile || noindex ? '' : ' · <a href="#app">Open interactive map and filters</a>'}</p></article>`;
+  const shell = isStatistics || isAbout || profile ? template.replace(/<div id="app">[\s\S]*?<\/noscript>\s*<\/div>/, '<div id="app"></div>') : template;
   const payload = profile ? `<script id="profile-data" type="application/json">${JSON.stringify(profile).replace(/</g,'\\u003c')}</script>` : '';
   const html = shell.replace(/<title>.*?<\/title>/s, () => head + (verification ? `<meta name="google-site-verification" content="${esc(verification)}">` : ''))
     .replace('<!--seo-content-->', () => `${payload}${isHomepage ? '' : article}<script id="unimap-context" type="application/json">${JSON.stringify(context).replace(/</g,'\\u003c')}</script>`)
@@ -60,6 +62,9 @@ await page('/', homeTitle,
 await page('/statistics', statisticsTitle, statisticsDescription, statisticsContent(catalog), {
   crumbs: [['/', 'UniMap'], ['/statistics', 'Statistics']]
 });
+await page('/about', aboutTitle, aboutDescription, aboutContent, {
+  crumbs: [['/', 'UniMap'], ['/about', 'About']]
+});
 await page('/universities', directoryTitle, directoryDescription(catalog.countries.length), directoryContent(catalog, data.length), {crumbs:[['/','UniMap'],['/universities','Directory']]} );
 for (const name of continentNames) {
   const countries = catalog.countries.filter(c=>c.continent===name);
@@ -75,7 +80,9 @@ for (const c of catalog.countries) {
     const slice = records.slice((n-1)*60,n*60);
     const items = slice.map(r=> { return `${link(r.path,r.name)}${r.location?.city ? ' — '+esc(r.location.city):''}${safeWebsite(r) ? ' · '+link(safeWebsite(r),'Official website'):''}`; });
     const suffix = n===1?'':` – Page ${n}`;
-    const crumbs = [['/','UniMap'],['/universities','Directory'],['/universities/'+slugify(c.continent),c.continent],[countryUrl(c),c.name]];
+    const crumbs = [['/','UniMap'],['/universities','Directory']];
+    if (continentNames.includes(c.continent)) crumbs.push(['/universities/'+slugify(c.continent),c.continent]);
+    crumbs.push([countryUrl(c),c.name]);
     if(n>1) crumbs.push([path,`Page ${n}`]);
     await page(path, `Universities in ${c.name}${suffix} – Interactive University Map | UniMap`, `Explore ${records.length} listed institutions in ${c.name} with UniMap. Browse university locations and official websites${n>1?`, page ${n} of ${pages}`:''}.`, `<h1>Universities in ${esc(c.name)}${suffix}</h1><p>Explore ${records.length} listed higher education institutions in ${esc(c.name)}, ${esc(c.continent)}. The dataset provides coordinates for ${mapped} institutions and city information covering ${cities.size} distinct city labels. ${link("#app", "Open the university map for "+c.name)} to search and filter by city, name or location availability.</p><h2>University listings${suffix}</h2>${list(items)}<nav aria-label="Listing pages">${Array.from({length:pages},(_,i)=> i+1===n?`<span aria-current="page">Page ${n}</span>`:link(countryUrl(c)+(i===0?'':`/page/${i+1}`),`Page ${i+1}`)).join(' · ')}</nav>`, {crumbs,context:{country:c.name},schema:[{'@type':'ItemList',itemListElement:slice.map((r,i)=>({'@type':'ListItem',position:(n-1)*60+i+1,name:r.name,url:origin+r.path}))}]});
   }

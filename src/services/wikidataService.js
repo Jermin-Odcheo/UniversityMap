@@ -5,31 +5,6 @@ const SPARQL_ENDPOINT = 'https://query.wikidata.org/sparql';
 const MW_API_ENDPOINT = 'https://www.wikidata.org/w/api.php';
 const DEFAULT_UA = 'GlobalUniversityExplorer/1.0 (+https://github.com/Hipo/university-domains-list)';
 
-// Core higher-education & specialized institute QIDs in Wikidata
-const HIGHER_ED_TYPES = [
-  'wd:Q3918',     // university
-  'wd:Q38723',    // higher education institution
-  'wd:Q875538',   // public university
-  'wd:Q902104',   // private university
-  'wd:Q1371037',  // institute of technology
-  'wd:Q189004',   // college
-  'wd:Q15936437', // research university
-  'wd:Q1378097',  // university college
-  'wd:Q4671277',  // academic institution
-  'wd:Q1365560',  // polytechnic
-  'wd:Q1321960',  // community college
-  'wd:Q948192',   // medical school
-  'wd:Q1322638',  // business school
-  'wd:Q233324',   // seminary
-  'wd:Q1469420',  // film school
-  'wd:Q1227591',  // art school
-  'wd:Q184485',   // conservatory
-  'wd:Q23002054', // private for-profit educational institution
-  'wd:Q23002039', // private not-for-profit educational institution
-  'wd:Q11303721', // school of higher education
-  'wd:Q31855'     // research institute
-];
-
 const ACCEPTED_P31_QIDS = new Set([
   'Q3918', 'Q38723', 'Q875538', 'Q902104', 'Q1371037', 'Q189004', 'Q15936437',
   'Q1378097', 'Q23002054', 'Q23002039', 'Q4671277', 'Q11303721', 'Q1365560',
@@ -87,23 +62,56 @@ export async function fetchCountryQidMap() {
     const qid = row.country?.value?.split('/').pop();
     if (cc && qid) map[cc] = qid;
   }
+  // P297 can return both the Netherlands and the Kingdom for NL in either order.
+  // Dutch institutions use Q55 in their country (P17) statements.
+  if (map.NL) map.NL = 'Q55';
   return map;
 }
 
+export function extractCommonsFileUrl(fileName) {
+  if (!fileName || typeof fileName !== 'string') return null;
+  const trimmed = fileName.trim();
+  if (!trimmed) return null;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(trimmed.replace(/ /g, '_'))}`;
+}
+
+export function extractClaimYear(claims, prop = 'P571') {
+  for (const c of claims?.[prop] || []) {
+    const time = c?.mainsnak?.datavalue?.value?.time;
+    if (typeof time !== 'string') continue;
+    const match = time.match(/^([+-]?\d{1,4})-/);
+    if (!match) continue;
+    const year = Number.parseInt(match[1], 10);
+    if (Number.isFinite(year) && year > 0 && year <= new Date().getUTCFullYear() + 1) {
+      return year;
+    }
+  }
+  return null;
+}
+
+export function extractWikipediaUrl(entity) {
+  const sitelinks = entity?.sitelinks;
+  if (!sitelinks) return null;
+  if (sitelinks.enwiki?.url) return sitelinks.enwiki.url;
+  if (sitelinks.enwiki?.title) {
+    return `https://en.wikipedia.org/wiki/${encodeURIComponent(sitelinks.enwiki.title.replace(/ /g, '_'))}`;
+  }
+  return null;
+}
+
 /**
- * Queries Wikidata SPARQL for higher-education institutions in a country (or batch of country QIDs).
- * Intentionally omits expensive label joins so Blazegraph uses direct P17+P31+P625 indexes in ~1-4s.
+ * Fetches a compact Wikidata university QID list for a country (Q3918 and subclasses via P31/P279*)
+ * WITHOUT requiring coordinates, for reliable batch downloading + hydration.
  */
-export async function fetchWikidataInstitutionsByCountryQids(countryQids) {
+export async function fetchWikidataUniversityIdsByCountryQids(countryQids) {
   const countryValues = countryQids.map((q) => `wd:${q}`).join(' ');
-  const typesClause = HIGHER_ED_TYPES.join(' ');
   const query = `
-    SELECT ?item ?country ?coord ?website WHERE {
+    SELECT DISTINCT ?item ?country ?coord ?website WHERE {
       VALUES ?country { ${countryValues} }
-      VALUES ?type { ${typesClause} }
       ?item wdt:P17 ?country ;
-            wdt:P31 ?type ;
-            wdt:P625 ?coord .
+            wdt:P31/wdt:P279* wd:Q3918 .
+      OPTIONAL { ?item wdt:P625 ?coord . }
       OPTIONAL { ?item wdt:P856 ?website . }
     }
   `;
@@ -119,9 +127,9 @@ export async function fetchWikidataInstitutionsByCountryQids(countryQids) {
     const uri = row.item?.value;
     if (!uri) continue;
     const qid = uri.split('/').pop();
+    if (!/^Q\d+$/.test(qid)) continue;
     const countryQid = row.country?.value?.split('/').pop();
-    const point = parseWktPoint(row.coord?.value);
-    if (!point || !countryQid) continue;
+    if (!countryQid) continue;
 
     if (!byQid.has(qid)) {
       byQid.set(qid, {
@@ -133,12 +141,14 @@ export async function fetchWikidataInstitutionsByCountryQids(countryQids) {
     }
     const entry = byQid.get(qid);
     if (row.website?.value) entry.websites.add(row.website.value);
-
-    const existsCoord = entry.coords.some(
-      (c) => Math.abs(c.latitude - point.latitude) < 0.0005 && Math.abs(c.longitude - point.longitude) < 0.0005
-    );
-    if (!existsCoord) {
-      entry.coords.push(point);
+    if (row.coord?.value) {
+      const point = parseWktPoint(row.coord.value);
+      if (point) {
+        const existsCoord = entry.coords.some(
+          (c) => Math.abs(c.latitude - point.latitude) < 0.0005 && Math.abs(c.longitude - point.longitude) < 0.0005
+        );
+        if (!existsCoord) entry.coords.push(point);
+      }
     }
   }
 
@@ -148,23 +158,6 @@ export async function fetchWikidataInstitutionsByCountryQids(countryQids) {
     websites: [...entry.websites],
     hosts: [...entry.websites].map(extractHost).filter(Boolean),
     coords: entry.coords
-  }));
-}
-
-/**
- * Searches Wikidata entities by name and returns top QID candidates.
- */
-export async function searchWikidataEntities(name, limit = 5) {
-  const url =
-    `${MW_API_ENDPOINT}?action=wbsearchentities&format=json&language=en&type=item&limit=${limit}&search=` +
-    encodeURIComponent(name);
-  const res = await fetchWithRetry(url);
-  const data = await res.json();
-  return (data.search || []).map((item) => ({
-    qid: item.id,
-    label: item.label || '',
-    description: item.description || '',
-    aliases: item.aliases || []
   }));
 }
 

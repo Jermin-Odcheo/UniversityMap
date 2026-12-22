@@ -7,14 +7,16 @@
     >
       <UniversitySidebar
         v-if="sidebarOpen"
+        v-model:search-query="searchInput"
         :filtered-universities="filteredUniversities"
         :mappable-count="mappableUniversities.length"
-        :selected-id="selectedUniversity?.id"
         :filters="filters"
         :cities="cities"
         :continents="continents"
         :countries="countries"
         :states-provinces="statesProvinces"
+        :institution-type-counts="institutionTypeCounts"
+        :data-source-counts="dataSourceCounts"
         :active-filter-count="activeFilterCount"
         @select-university="handleSelectUniversity"
         @clear-all="handleClearFilters"
@@ -33,10 +35,10 @@
           @click="toggleSidebar(true)"
         >
           <PanelLeftOpen class="h-4 w-4" />
-          <span>Directory</span>
+          <span>Filters</span>
         </button>
 
-        <div class="pointer-events-auto min-w-0 w-full max-w-md flex-1">
+        <div v-if="!sidebarOpen" class="pointer-events-auto min-w-0 w-full max-w-md flex-1">
           <UniversitySearch
             v-model="searchInput"
             :results="filteredUniversities"
@@ -44,7 +46,7 @@
           />
         </div>
 
-        <!-- Mobile Filters / Directory Drawer Toggle -->
+        <!-- Mobile Filters Drawer Toggle -->
         <FilterToggle class="md:hidden" :active-filter-count="activeFilterCount" @click="mobileDrawerOpen = true" />
 
         <ActiveFilters
@@ -107,15 +109,16 @@
       <div class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs" @click="mobileDrawerOpen = false"></div>
       <div class="relative z-10 h-full w-80 max-w-[88vw] bg-white shadow-2xl dark:bg-slate-900">
         <UniversitySidebar
+          v-model:search-query="searchInput"
           :filtered-universities="filteredUniversities"
           :mappable-count="mappableUniversities.length"
-          :selected-id="selectedUniversity?.id"
-          start-with-filters
           :cities="cities"
           :filters="filters"
           :continents="continents"
           :countries="countries"
           :states-provinces="statesProvinces"
+          :institution-type-counts="institutionTypeCounts"
+          :data-source-counts="dataSourceCounts"
           :active-filter-count="activeFilterCount"
           @select-university="handleMobileSelect"
           @clear-all="handleClearFilters"
@@ -159,6 +162,8 @@ const {
   countries,
   statesProvinces,
   cities,
+  institutionTypeCounts,
+  dataSourceCounts,
   activeFilters,
   removeFilter,
   activeFilterCount,
@@ -237,7 +242,9 @@ watch(
 
 onMounted(() => {
   if (context.wikidataId) {
-    const university = universities.value.find(u => u.location.wikidataId === context.wikidataId);
+    const university = universities.value.find(
+      u => u.wikidata_id === context.wikidataId || u.location.wikidataId === context.wikidataId
+    );
     if (university) handleSelectUniversity(university);
   }
 });

@@ -11,7 +11,26 @@ export function records() {
   const keys = new Set(rows.map(key));
   rows.push(...read('src/data/universities.json').filter(r => !keys.has(key(r))).map(r => ({...r,location:{}})));
   const paths = profilePaths(rows);
-  return rows.map((r,i) => ({...r,path:paths[i], normalizedCountry: normalizeCountryName(r.country,r.alpha_two_code)}));
+  const entries = rows.map((r,i) => ({...r,path:paths[i], normalizedCountry: normalizeCountryName(r.country,r.alpha_two_code)}));
+  // Resolve shared names and domains before preview or build loads a single profile.
+  const groups = new Map();
+  for (const entry of entries) {
+    const domain = entry.path.endsWith('/' + slugify(entry.name)) ? '' : entry.domains?.join(', ');
+    entry.metadataLabel = domain ? entry.name + ' · ' + domain : entry.name;
+    const group = JSON.stringify([entry.metadataLabel, entry.normalizedCountry]);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(entry);
+  }
+  for (const group of groups.values()) {
+    if (group.length === 1) continue;
+    const ids = group.map(r => r.wikidata_id || r.location?.wikidataId);
+    for (const [i, entry] of group.entries()) {
+      const id = ids[i];
+      const unique = id && ids.indexOf(id) === ids.lastIndexOf(id);
+      entry.metadataLabel += ' · ' + (unique ? id : entry.path.split('/').pop());
+    }
+  }
+  return entries;
 }
 
 export const host = url => {
@@ -129,9 +148,9 @@ export function loader() {
     }
     const country = r.normalizedCountry;
     const place = [...new Set([location.city || fields.city?.value,r['state-province'],country].filter(Boolean))].join(', ');
-    const suffix = r.path.endsWith('/'+slugify(r.name)) ? '' : ' · '+r.domains.join(', ');
-    const title = r.name + suffix + ' – ' + country + ' | UniMap';
-    const description = r.name + suffix + ' in ' + place + '. ' + (fields.description?.value || 'Explore the university directory record and available sources on UniMap.');
+    const label = r.metadataLabel || r.name;
+    const title = label + ' – ' + country + ' | UniMap';
+    const description = label + ' in ' + place + '. ' + (fields.description?.value || 'Explore the university directory record and available sources on UniMap.');
     return {name:r.name,country,place,path:r.path,domains:r.domains || [],website:safeWebsite(r),fields,points,title,description};
   };
 }

@@ -2,7 +2,7 @@
 
 **[Uni-Map](https://uni-map.dev/)** is an open-source web app for finding universities and higher education institutions anywhere in the world on an interactive map. Search by university name, city, country, region or website domain, filter the results, and switch between standard, satellite and heatmap views.
 
-It is built with Vue 3, Vite, Leaflet and OpenStreetMap, and uses the open [Hipo University Domains List](https://github.com/Hipo/university-domains-list) enriched with validated coordinates from **Wikidata** and **OpenStreetMap Nominatim**.
+It is built with Vue 3, Vite, Leaflet and OpenStreetMap. The enrichment pipeline matches Wikidata institutions with the open [Hipo University Domains List](https://github.com/Hipo/university-domains-list).
 
 **Live site: [uni-map.dev](https://uni-map.dev/)**
 
@@ -27,22 +27,20 @@ It is built with Vue 3, Vite, Leaflet and OpenStreetMap, and uses the open [Hipo
 - **Combined filters** with removable chips above the map
 - **Heatmap view** showing relative concentration of institutions at the current zoom
 - **Satellite and Hybrid layers** via MapTiler (optional)
-- **Live dataset statistics** charted with Chart.js
+- **Dataset statistics** generated from the university catalog
 - **Light and dark mode** built with Tailwind CSS
 - **Build-time HTML generation** for search-engine-friendly pages without replacing the Vue map
 
-Production SEO now uses build-time HTML generation without replacing the Vue map.
 See [SEO-AUDIT.md](SEO-AUDIT.md) for the original routes, deployment/404 rules,
 verification results, remaining performance work and Search Console/GA4 setup.
-Run `npm run build`, `npm test`, then `npm start` to serve the production output.
-Run `npm run seo:update-slugs` after refreshing data and review/commit the URL registry.
+
 ## Data sources
 
 | Source | Used for |
 | --- | --- |
 | [Hipo University Domains List](https://github.com/Hipo/university-domains-list) | University names, countries and website domains (preserved verbatim) |
 | [Wikidata](https://www.wikidata.org/) | Entity matching and coordinates (SPARQL and MediaWiki lookups) |
-| [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/) | Fallback geocoding with educational-entity validation |
+| [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/) | Historical fallback geocoding. The current enrichment command does not call this service. |
 | [OpenStreetMap](https://www.openstreetmap.org/) | Map tiles |
 
 ## University profiles
@@ -115,7 +113,6 @@ ratio uses its own population and is never calculated from dashboard totals.
 - **Vite**
 - **Tailwind CSS** (light and dark mode)
 - **Leaflet.js**, **Leaflet.markercluster** and **Leaflet.heat** with **OpenStreetMap** tiles
-- **Chart.js** for live dataset statistics
 
 ## Quick start
 
@@ -127,7 +124,7 @@ npm install
 npm run dev
 ```
 
-To serve the production output:
+Build before running the full test suite. The SEO tests read the generated pages in `dist/`. The final command serves that build locally.
 
 ```bash
 npm run build
@@ -170,25 +167,22 @@ Then review and commit the URL registry.
 - `src/data/universities.json`: original Hipo University Domains List records, preserved verbatim
 - `src/data/universities_enriched.json`: enriched dataset extending each university with a validated `location` object
 - `src/services/wikidataService.js`: Wikidata SPARQL and MediaWiki entity lookup helpers
-- `src/services/geocodingService.js`: OpenStreetMap Nominatim lookup and educational-entity validation
 - `src/services/universityService.js`: client-side dataset loading, verification state merging, and live statistics calculation
-- `src/utils/coordinateValidator.js`: anti-centroid and coordinate sanity validation
+- `src/utils/coordinateValidator.js`: coordinate validation, WKT point parsing and location normalization
 - `src/utils/universityMatcher.js`: domain, base-domain, and institution name similarity matching
-- `scripts/fetch-hipo.js`: fetches the latest Hipo dataset from GitHub
-- `scripts/enrich-universities.js`: resumable, disk-cached multi-stage coordinate enrichment script
+- `scripts/data/fetch-hipo.js`: fetches the latest Hipo dataset from GitHub
+- `scripts/data/enrich-universities.js`: enriches institutions using local caches and optional Wikidata requests
+- `scripts/generate-social.ps1`: run `./scripts/generate-social.ps1` in Windows PowerShell to regenerate `public/social/unimap.png` from the enriched coordinates. This overwrites the tracked image. Review it before building.
+
+### Cache ownership
+
+Keep `scripts/cache/country-qids-cache.json` and `scripts/cache/wikidata-entities-cache.json` available for local profile generation. Enrichment also merges `wikidata-sparql-cache.json` with `wikidata-universities-cache.json` when available. Preserve these inputs across builds.
+
+The enrichment job writes local diagnostics to `scripts/cache/data-quality-report.json` and `scripts/cache/enrich-checkpoint.json`. The ignored `scripts/cache/profiles/` directory holds API responses and national archives needed for offline national imports.
 
 ## Commands
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
 # Refresh all data sources before rebuilding
 npm run data:refresh
 
@@ -204,7 +198,10 @@ npm run seo:update-slugs
 
 ## Coordinate enrichment pipeline
 
-`scripts/data/enrich-universities.js` supports optional flags:
-- `--search-limit=<N>` – Maximum uncached records to query via Wikidata `wbsearchentities` (default: `2500`)
-- `--nominatim-limit=<N>` – Maximum uncached live Nominatim requests per run, rate-limited at >1.1s/request (default: `120`)
-- `--skip-wikidata-search` / `--skip-nominatim` – Skip individual fallback stages
+Pass flags after `npm run enrich --`. Even offline enrichment writes the dataset and quality report.
+
+- `--offline` or `--skip-network` uses local data. Setting `UNIMAP_OFFLINE=1` has the same effect.
+- `--refresh-wikidata` refreshes the Wikidata candidate cache when online.
+- `--no-hydrate` skips fetching missing entity details.
+- `--hydrate-limit=<N>` caps entity hydration. The default of zero leaves it uncapped.
+- `--pretty` formats the enriched JSON for readability.

@@ -2,15 +2,67 @@ import { profilePaths } from '../utils/profilePaths.js';
 import { isWebsite } from '../utils/seoCatalog.js';
 import { getContinent, normalizeCountryName } from '../utils/continents.js';
 import { isValidLatLng } from '../utils/coordinateValidator.js';
+import { classifyInstitutionType } from '../utils/entityFilter.js';
 
 const LOCAL_OVERRIDES_KEY = 'gue_manual_verifications_v1';
 
-export function loadLocalOverrides() {
+export function migrateLocalOverridesToQids(overrides, records = []) {
+  if (!overrides || typeof overrides !== 'object') return {};
+  const entries = Object.entries(overrides);
+  if (entries.length === 0) return {};
+
+  const migrated = {};
+  let changed = false;
+
+  // Build lookup helpers from legacy ID formats -> wikidata_id
+  const byLegacySlug = new Map();
+  const byLegacyKey = new Map();
+  for (let i = 0; i < records.length; i++) {
+    const rec = records[i];
+    const qid = rec.wikidata_id || rec.location?.wikidataId;
+    if (!qid) continue;
+    const domain = rec.domains?.[0] || 'nodomain';
+    const code = (rec.alpha_two_code || 'XX').toLowerCase();
+    const slug = String(rec.name || 'uni')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 40);
+    byLegacySlug.set(`${code}-${slug}-${domain}`, qid);
+    byLegacyKey.set(`${String(rec.alpha_two_code || '').toUpperCase()}::${rec.name}::${rec.domains?.[0] || ''}`, qid);
+  }
+
+  for (const [key, value] of entries) {
+    if (/^Q\d+$/.test(key)) {
+      migrated[key] = value;
+      continue;
+    }
+    const directQid = byLegacyKey.get(key);
+    const slugWithoutIndex = key.replace(/-\d+$/, '');
+    const slugQid = byLegacySlug.get(slugWithoutIndex);
+    const resolvedQid = directQid || slugQid;
+    if (resolvedQid) {
+      migrated[resolvedQid] = value;
+      changed = true;
+    } else {
+      // Preserve unrecognized entries so nothing is silently lost
+      migrated[key] = value;
+    }
+  }
+
+  if (changed) {
+    saveLocalOverrides(migrated);
+  }
+  return migrated;
+}
+
+export function loadLocalOverrides(records = null) {
   try {
     const raw = localStorage.getItem(LOCAL_OVERRIDES_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed : {};
+    if (!parsed || typeof parsed !== 'object') return {};
+    return Array.isArray(records) ? migrateLocalOverridesToQids(parsed, records) : parsed;
   } catch {
     return {};
   }
@@ -24,20 +76,14 @@ export function saveLocalOverrides(overrides) {
   }
 }
 
-export function buildUniversityId(record, index) {
-  const domain = (record.domains && record.domains[0]) || 'nodomain';
-  const code = (record.alpha_two_code || 'XX').toLowerCase();
-  const slug = String(record.name || 'uni')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 40);
-  return `${code}-${slug}-${domain}-${index}`;
+export function buildUniversityId(university) {
+  return university?.wikidata_id || university?.location?.wikidataId || null;
 }
 
 export function enrichClientRecord(raw, index, overrides = {}) {
-  const id = raw.id || buildUniversityId(raw, index);
-  const override = overrides[id];
+  const wikidataId = raw.wikidata_id || raw.location?.wikidataId || null;
+  const id = buildUniversityId(raw) || raw.id || `unmapped-${index}`;
+  const override = overrides[id] || (wikidataId ? overrides[wikidataId] : null);
   const baseLoc = raw.location || {};
   const mergedLoc = override ? { ...baseLoc, ...override } : baseLoc;
 
@@ -52,7 +98,7 @@ export function enrichClientRecord(raw, index, overrides = {}) {
     verified: hasCoords ? Boolean(mergedLoc.verified) : false,
     status: hasCoords ? mergedLoc.status || 'matched' : 'unmatched',
     needsManualVerification: hasCoords ? Boolean(mergedLoc.needsManualVerification) : true,
-    ...(mergedLoc.wikidataId ? { wikidataId: mergedLoc.wikidataId } : {}),
+    ...(wikidataId ? { wikidataId } : {}),
     ...(mergedLoc.osmId ? { osmId: mergedLoc.osmId } : {}),
     ...(mergedLoc.matchMethod ? { matchMethod: mergedLoc.matchMethod } : {}),
     ...(mergedLoc.matchConfidence ? { matchConfidence: mergedLoc.matchConfidence } : {}),
@@ -64,29 +110,63 @@ export function enrichClientRecord(raw, index, overrides = {}) {
   const normalizedCountry = normalizeCountryName(raw.country, raw.alpha_two_code);
   const continent = getContinent(raw.alpha_two_code);
   const stateProvince = raw['state-province'] || null;
+  const domains = Array.isArray(raw.domains) ? raw.domains : [];
+  const webPages = Array.isArray(raw.web_pages) ? raw.web_pages.filter(isWebsite) : [];
+  const hipo =
+    raw.hipo && typeof raw.hipo === 'object'
+      ? {
+          matched: Boolean(raw.hipo.matched),
+          matchMethod: raw.hipo.matchMethod || null,
+          confidence: typeof raw.hipo.confidence === 'number' ? raw.hipo.confidence : null
+        }
+      : {
+          matched: domains.length > 0 || webPages.length > 0,
+          matchMethod: null,
+          confidence: null
+        };
+
+  const institutionType = raw.institution_type
+    ? raw.institution_type
+    : (Array.isArray(raw.p31) || raw.description ? classifyInstitutionType(raw) : 'unclassified');
+
+  const dataSources = [];
+  if (wikidataId) dataSources.push('wikidata');
+  if (hipo.matched) dataSources.push('hipo');
 
   return {
     id,
+    wikidata_id: wikidataId,
     index,
     name: raw.name,
+    institution_type: institutionType,
+    dataSources,
     country: raw.country,
     normalizedCountry,
     continent,
     alpha_two_code: raw.alpha_two_code,
     'state-province': stateProvince,
-    domains: Array.isArray(raw.domains) ? raw.domains : [],
-    web_pages: Array.isArray(raw.web_pages) ? raw.web_pages.filter(isWebsite) : [],
+    domains,
+    web_pages: webPages,
+    description: raw.description || null,
+    established: raw.established ?? null,
+    image: raw.image || null,
+    logo: raw.logo || null,
+    wikipedia_url: raw.wikipedia_url || null,
+    wikidata_url: raw.wikidata_url || (wikidataId ? `https://www.wikidata.org/wiki/${wikidataId}` : null),
     location,
+    hipo,
     hasCoordinates: hasCoords,
     searchText: [
+      wikidataId,
       raw.name,
+      raw.description,
       raw.country,
       normalizedCountry,
       stateProvince,
       location.city,
       location.campus,
-      ...(raw.domains || []),
-      ...(raw.web_pages || [])
+      ...domains,
+      ...webPages
     ]
       .filter(Boolean)
       .join(' ')
@@ -100,7 +180,7 @@ export async function loadEnrichedUniversities() {
   if (!cachedDatasetPromise) {
     cachedDatasetPromise = import('../data/universities_enriched.json').then((mod) => {
       const data = Array.isArray(mod.default) ? mod.default : mod;
-      const overrides = loadLocalOverrides();
+      const overrides = loadLocalOverrides(data);
       const paths = profilePaths(data);
       return data.map((raw, index) => ({ ...enrichClientRecord(raw, index, overrides), profilePath: paths[index] }));
     });
@@ -115,6 +195,8 @@ export function computeUniversityStatistics(universities) {
   let autoMatchedUnverifiedCount = 0;
   let uncertainCount = 0;
   let unmatchedCount = 0;
+  let hipoMatchedCount = 0;
+  let hipoUnmatchedCount = 0;
 
   const countryMap = new Map();
   const continentMap = new Map();
@@ -124,6 +206,9 @@ export function computeUniversityStatistics(universities) {
     const hasCoords = u.hasCoordinates;
     const isVerified = hasCoords && u.location.verified;
     const isUncertain = hasCoords && u.location.status === 'uncertain';
+
+    if (u.hipo?.matched) hipoMatchedCount++;
+    else hipoUnmatchedCount++;
 
     if (hasCoords) {
       withCoordinates++;
@@ -190,6 +275,8 @@ export function computeUniversityStatistics(universities) {
     autoMatchedUnverifiedCount,
     uncertainCount,
     unmatchedCount,
+    hipoMatchedCount,
+    hipoUnmatchedCount,
     countriesCount: countryMap.size,
     byCountry,
     byContinent,
