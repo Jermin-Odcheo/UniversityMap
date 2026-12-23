@@ -5,6 +5,21 @@ import { records } from '../scripts/data/profile-data.js';
 import { buildCatalog } from '../src/utils/seoCatalog.js';
 import { productionServer } from '../scripts/serve.js';
 
+test('Vercel redirects omit route captures and keep visitor query parameters', async () => {
+  const { default: legacy } = await import('../api/legacy.js');
+  const aliases = JSON.parse(await readFile('dist/redirects.json', 'utf8'));
+  for (const [from, target] of Object.entries(aliases)) {
+    const slug = from.split('/').at(-1);
+    legacy({ query: { legacySlug: slug, slug, ref: 'test' } }, {
+      writeHead(status, headers) {
+        assert.equal(status, 301);
+        assert.equal(headers.Location, target+'?ref=test');
+      },
+      end() {}
+    });
+  }
+});
+
 test('legacy alias selection excludes uncertain matches and ignores dataset ordering', async () => {
   const raw = JSON.parse(await readFile('src/data/universities_enriched.json','utf8'));
   const a = buildCatalog(raw), b = buildCatalog([...raw].reverse());

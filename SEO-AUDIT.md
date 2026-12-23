@@ -29,13 +29,17 @@ The implementation follows [Google Search Essentials](https://developers.google.
 
 ## Verified locally
 
-The production build, all 10 automated tests and the Edge browser smoke test passed. The generated-page scan covered all 33,351 canonical documents. The browser checked one H1 and horizontal overflow at 360 × 800 on the map, directory, country, profile, statistics and About templates. It exercised the campus map on scroll, blocked-bundle fallback, Perth search with the Australia filter, Europe and Netherlands map routes, and statistics charts. The sitemap measured 3,228,014 bytes before compression and 329,483 bytes with gzip.
+The production build, all 10 automated tests and the Edge browser smoke test passed. The generated-page scan covered all 33,351 canonical documents. The browser checked one H1 and horizontal overflow at 360 × 800 on the map, directory, country, profile, statistics and About templates. It exercised the campus map on scroll, blocked-bundle fallback, Perth search with the Australia filter, Europe and Netherlands map routes, and statistics charts. The sitemap measured 3,361,418 bytes before compression and 329,751 bytes with gzip.
 
 Of 32,669 profiles, 14,722 link to a listed website. All 10,269 distinct website URLs parsed locally. This does not verify external HTTP status or ownership. Shared websites alone are insufficient evidence to merge records.
 
+## Production checks
+
+Vercel deployed the www build from main. The apex host, trailing slashes and index.html variants returned 308. A missing URL returned 404. The robots file referenced the www sitemap and all 33,351 unique sitemap URLs matched the build. Sampled HTML, JS, CSS and XML responses used Brotli. Live metadata and JSON-LD were checked on the homepage, About, Statistics, directory, Europe, Australia, page two and university profiles. Legacy redirects returned 301 but Vercel injected an extra slug query field. The redirect function now discards that route capture and has a regression check for each alias.
+
 ## Remaining work by priority
 
-1. **High — Validate production.** Check the real host and Search Console after release using the steps below. Monitor crawl errors, excluded pages, selected canonicals and duplicates. Sample both directory and profile URLs. No verified traffic, ranking or indexing change is available.
+1. **High — Monitor production.** Check Search Console after release using the steps below. Monitor crawl errors, excluded pages, selected canonicals and duplicates. Sample both directory and profile URLs. No verified traffic, ranking or indexing change is available.
 2. **High — Review sparse and overlapping records.** 154 profiles lack a website, a mapped point and an enriched description. Keep them accessible while checking current names, campus status, official domains and location against institutional sources. Review historical codes and conflicting identities manually. Merge only confirmed duplicates with a permanent redirect. Do not assume two campuses with the same name are identical.
 3. **High — Measure mobile performance.** Compare LCP, INP and CLS by template using mobile field data when available. The map still downloads the catalog and builds a search index. Test geographic partitioning or worker-based indexing on low-end hardware. Measure server compression of HTML and third-party image and tile requests. Keep the existing layout space reserved.
 4. **Medium — Trust and images.** Check external link status and ownership in batches. Validate the creator’s preferred contact channel. Review reporting years, data licenses and image rights before producing smaller local WebP or AVIF derivatives. The current dataset contains five cover images and three logos.

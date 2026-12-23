@@ -5,6 +5,8 @@ const redirects = JSON.parse(readFileSync(join(process.cwd(), 'dist/redirects.js
 
 export default function legacy(req, res) {
   const { legacySlug, ...params } = req.query;
+  // Vercel also adds the rewrite's :slug capture to the function query.
+  if (params.slug === legacySlug) delete params.slug;
   const target = typeof legacySlug === 'string' && redirects['/university/' + legacySlug];
   if (!target) {
     res.writeHead(404, { 'X-Robots-Tag': 'noindex' });
