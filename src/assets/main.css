@@ -155,15 +155,26 @@
 .coverage th, .coverage td { padding: .5rem; border-bottom: 1px solid #94a3b866; text-align: right; }
 .coverage th:first-child { text-align: left; }
 
-.map-preview { display: grid; place-items: center; height: 100dvh; background: var(--bg); }
-#profile-data ~ #app .map-preview { position: fixed; inset: 0; z-index: 10; }
+/* Keep the map measurable while the initial page is hidden. */
+#page-loader ~ #app, #page-loader ~ #seo-content { visibility: hidden; }
+@media (scripting: enabled) {
+  body:has(> #page-loader) { overflow: hidden; }
+}
+#page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
 .loading-world {
   width: 6rem;
   aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid var(--mark, var(--accent));
-  background: var(--soft);
   overflow: hidden;
+  background: var(--soft);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
   transform: rotate(-15deg);
 }
 .loading-world::before {
@@ -177,23 +188,6 @@
   .loading-world::before { animation: revolve 5s linear infinite; }
 }
 @keyframes revolve { to { mask-position: 200% center; } }
-
-.map-progress { pointer-events: none; overflow: hidden; }
-.map-progress::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 35%;
-  height: 3px;
-  background: var(--accent);
-}
-.map-progress { height: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .map-progress::before { animation: map-progress 1.5s ease-in-out infinite alternate; }
-  .map-ready > div { animation: map-reveal .22s ease-out; }
-}
-@keyframes map-progress { to { transform: translateX(185%); } }
-@keyframes map-reveal { from { opacity: .55; } }
 
 .geo-stats {
   --mapped: var(--accent);

@@ -1,12 +1,12 @@
 import { CONTINENTS } from './continents.js';
-import { slugify } from './seoCatalog.js';
+import { countrySlug, slugify } from './seoCatalog.js';
 
 // A direct SPA load has no generated country/continent metadata.
 export function regionQuery(slug, universities) {
   if (!slug) return {};
   const continent = CONTINENTS.find(name => slugify(name) === slug);
   if (continent) return { continent };
-  const country = universities.find(u => slugify(u.normalizedCountry) === slug)?.normalizedCountry;
+  const country = universities.find(u => (u.country ? countrySlug(u) : slugify(u.normalizedCountry)) === slug)?.normalizedCountry;
   return country ? { country } : {};
 }
 

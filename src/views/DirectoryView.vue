@@ -2,13 +2,12 @@
   <div class="atlas">
     <div id="directory-content" class="sheet">
       <header class="atlas-content" v-html="heading"></header>
-      <section class="directory-tools space-y-3" aria-label="Search and filter universities">
+      <section @focusin="init()" @pointerdown="init()" @click="init()" class="directory-tools space-y-3" aria-label="Search and filter universities">
         <p v-if="error" role="alert">Search is unavailable. Please reload to try again.</p>
-        <p v-else-if="!loaded" role="status">Loading university search...</p>
         <template v-else>
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative z-10 min-w-0 flex-[1_1_15rem]">
-              <UniversitySearch v-model="searchInput" :results="filteredUniversities" @select-university="openProfile" />
+              <UniversitySearch :loading="loading" v-model="searchInput" :results="filteredUniversities" @select-university="openProfile" />
             </div>
             <FilterToggle :active-filter-count="activeFilterCount" :aria-expanded="filtersOpen"
               aria-controls="directory-filters" @click="filtersOpen = !filtersOpen" />
@@ -19,7 +18,8 @@
           </div>
           <ActiveFilters :active-filters="activeFilters" :count="filteredUniversities.length"
             @clear-all="clearAllFilters" @remove="removeFilter" />
-          <div v-if="filtersOpen || activeFilterCount" class="flex flex-col gap-3 md:flex-row">
+          <p v-if="loading" role="status">Loading university search…</p>
+          <div v-else-if="filtersOpen || activeFilterCount" class="flex flex-col gap-3 md:flex-row">
             <div v-if="filtersOpen" id="directory-filters"
               class="rounded-xl border border-slate-200 bg-white p-3.5 md:w-80 dark:border-slate-800 dark:bg-slate-900">
               <UniversityFilters :filters="filters" :continents="continents" :countries="countries"
@@ -33,13 +33,13 @@
           </div>
         </template>
       </section>
-      <article v-show="!activeFilterCount" class="atlas-content" v-html="listings"></article>
+      <article v-show="loading || !activeFilterCount" class="atlas-content" v-html="listings"></article>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, inject, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import FilterToggle from '../components/FilterToggle.vue';
 import { MapPin } from 'lucide-vue-next';
@@ -56,7 +56,7 @@ import { directoryContent, directoryDescription, directorySources, directoryTitl
 const staticArticle = document.getElementById('seo-content');
 const canonical = document.querySelector('link[rel="canonical"]');
 const hasDirectoryHtml = Boolean(staticArticle && canonical && new URL(canonical.href).pathname === '/universities');
-const content = ref(hasDirectoryHtml && staticArticle ? staticArticle.innerHTML : '<h1>University Directory</h1><p>Loading country and continent listings…</p>');
+const content = ref(hasDirectoryHtml ? staticArticle.innerHTML : '');
 
 // Keep the pre-rendered breadcrumb and title above the interactive controls.
 const headingEnd = computed(() => content.value.indexOf('</h1>') + 5);
@@ -64,7 +64,7 @@ const heading = computed(() => content.value.slice(0, headingEnd.value));
 const listings = computed(() => content.value.slice(headingEnd.value));
 const filtersOpen = ref(false);
 const router = useRouter();
-const { universities, loaded, error, init } = useUniversities();
+const { universities, error, init, loading } = useUniversities();
 const {
   searchInput, filters, continents, countries, statesProvinces, cities, activeFilters,
   activeFilterCount, filteredUniversities, mappableUniversities, mapQuery, removeFilter, clearAllFilters
@@ -75,17 +75,19 @@ function openProfile(university) {
   window.location.assign(university.profilePath);
 }
 
-onMounted(async () => {
-  init();
+const waitForPage = inject('waitForPage');
+onMounted(() => waitForPage(loadContent()));
+
+async function loadContent() {
   staticArticle?.remove();
   if (hasDirectoryHtml) return;
   try {
-    const { default: data } = await import('../data/universities_enriched.json');
+    const { default: data } = await import('virtual:unimap-catalog');
     const catalog = buildCatalog(data);
     content.value = `<nav aria-label="Breadcrumb"><a href="/">UniMap</a> / University Directory</nav>${directoryContent(catalog, data.length)}${directorySources}`;
     document.title = directoryTitle;
     const description = directoryDescription(catalog.countries.length);
-    const url = new URL('/universities', canonical?.href || 'https://uni-map.dev').href;
+    const url = new URL('/universities', canonical?.href || 'https://www.uni-map.dev').href;
     function meta(selector, attribute, value, attributes) {
       let element = document.head.querySelector(selector);
       if (!element) {
@@ -102,5 +104,5 @@ onMounted(async () => {
   } catch {
     content.value = '<h1>University Directory</h1><p>Unable to load the directory. Please reload this page, or <a href="/">return to the interactive map</a>.</p>';
   }
-});
+}
 </script>

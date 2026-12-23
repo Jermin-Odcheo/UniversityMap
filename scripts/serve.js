@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { existsSync, readFileSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,6 +16,8 @@ const types = {
   '.woff2': 'font/woff2'
 };
 export function productionServer(root = resolve('dist')) {
+  const registry = resolve(root, 'redirects.json');
+  const redirects = existsSync(registry) ? JSON.parse(readFileSync(registry, 'utf8')) : {};
   return createServer(async (req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) {
       res.writeHead(405, { Allow: 'GET, HEAD' });
@@ -36,6 +39,9 @@ export function productionServer(root = resolve('dist')) {
         res.writeHead(301, { Location: target + url.search });
         res.end();
       };
+      const clean = path.replace(/\/{2,}/g, '/').replace(/\/index\.html$/, '').replace(/\/$/, '') || '/';
+      if (redirects[clean]) return redirect(redirects[clean]);
+      if (clean !== path && clean !== '/404') return redirect(clean);
       let file = resolve(root, '.' + path);
       if (file !== root && !file.startsWith(root + sep)) {
         res.writeHead(400, { 'Content-Type': 'text/plain' });
@@ -43,14 +49,10 @@ export function productionServer(root = resolve('dist')) {
       }
       let exists = await stat(file).catch(() => null);
       if (exists?.isDirectory()) {
-        if (path !== '/' && path.endsWith('/')) return redirect(path.slice(0, -1));
         file = resolve(file, 'index.html');
         exists = await stat(file).catch(() => null);
       }
-      if (exists?.isFile() && path.endsWith('/index.html')) {
-        return redirect(path.slice(0, -11));
-      }
-      const missing = !exists?.isFile();
+      const missing = !exists?.isFile() || path === '/404.html';
       if (missing) file = resolve(root, '404.html');
       const headers = {
         'Content-Type': types[extname(file)] || 'application/octet-stream',
@@ -62,6 +64,15 @@ export function productionServer(root = resolve('dist')) {
       if (url.search || missing || path === '/404' || path === '/404.html')
         headers['X-Robots-Tag'] = 'noindex, follow';
       if (missing) headers['Cache-Control'] = 'no-store';
+      if (!missing && /\.(js|css|xml)$/.test(file)) {
+        headers.Vary = 'Accept-Encoding';
+        const gzip = (req.headers['accept-encoding'] || '').split(',').some(value =>
+          /^gzip\s*(?:;\s*q=(?:1(?:\.0*)?|0?\.\d*[1-9]\d*))?$/i.test(value.trim()));
+        if (gzip && await stat(file + '.gz').catch(() => null)) {
+          headers['Content-Encoding'] = 'gzip';
+          file += '.gz';
+        }
+      }
       const body = req.method === 'HEAD' ? undefined : await readFile(file);
       res.writeHead(missing ? 404 : 200, headers);
       res.end(body);

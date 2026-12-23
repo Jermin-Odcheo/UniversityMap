@@ -67,7 +67,7 @@
     </div>
     <a v-if="imagery" href="https://www.maptiler.com/" target="_blank" rel="noopener"
       class="absolute bottom-1 left-2 z-[390]">
-      <img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="100" />
+      <img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler" width="100" decoding="async" />
     </a>
     <div class="pointer-events-none absolute left-3 z-[400] flex flex-col items-start gap-2"
       :class="styleName === 'Heatmap' ? 'bottom-8' : 'bottom-12'">
@@ -163,7 +163,6 @@ const displayMode = ref('cluster');
 const apiKey = import.meta.env.VITE_MAPTILER_KEY?.trim();
 const menuOpen = ref(false);
 const styleName = ref('Standard');
-const loadingTiles = ref(false);
 const plotting = ref(false);
 const notice = ref('');
 const osmCredit = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
@@ -221,12 +220,10 @@ function switchStyle(name) {
   let failures = 0;
   layer.on('loading', () => {
     failures = 0;
-    loadingTiles.value = true;
   });
   layer.on('tileerror', () => failures++);
   layer.on('load', () => {
     if (layer !== tileLayer) return;
-    loadingTiles.value = false;
     if (failures && !standard) {
       // Leaflet still reads the layer's map after firing its load event.
       queueMicrotask(() => {
@@ -384,9 +381,6 @@ function initMap() {
   map.on('click', () => { menuOpen.value = false; });
 
   clusterGroup = L.markerClusterGroup({
-    chunkedLoading: true,
-    chunkInterval: 100,
-    chunkDelay: 25,
     removeOutsideVisibleBounds: true,
     zoomToBoundsOnClick: true,
     spiderfyDistanceMultiplier: 1.6,

@@ -149,8 +149,24 @@ export function loader() {
     const country = r.normalizedCountry;
     const place = [...new Set([location.city || fields.city?.value,r['state-province'],country].filter(Boolean))].join(', ');
     const label = r.metadataLabel || r.name;
+    const website = safeWebsite(r);
+    // Link the base dataset identity without importing unconfirmed entity facts.
+    if (!fields.wikidata && /^Q\d+$/.test(r.wikidata_id) && !conflict) {
+      fields.wikidata = { value:r.wikidata_id, source:'Wikidata', url:'https://www.wikidata.org/wiki/'+r.wikidata_id };
+    }
+    const summary = [
+      points.length ? (points.length === 1 ? 'View the mapped location in ' : 'Explore '+points.length+' mapped locations in ') + place + '.'
+        : 'UniMap lists this institution in ' + place + ' without a confirmed map location.',
+      website ? 'Visit ' + host(website) + ' for current information.' : 'No official website is listed in this record.',
+      fields.students && 'Reported enrolment in ' + fields.students.year + ' was ' + fields.students.value.toLocaleString('en') + '.'
+    ].filter(Boolean).join(' ');
     const title = label + ' – ' + country + ' | UniMap';
-    const description = label + ' in ' + place + '. ' + (fields.description?.value || 'Explore the university directory record and available sources on UniMap.');
-    return {name:r.name,country,place,path:r.path,domains:r.domains || [],website:safeWebsite(r),fields,points,title,description};
+    const description = label + ' in ' + place + '. ' + [
+      fields.students && fields.students.value.toLocaleString('en') + ' students ('+fields.students.year+').',
+      points.length && 'Explore the location on the map.',
+      website && 'Find the listed website at '+host(website)+'.',
+      !points.length && !website && 'Check the source record for location information.'
+    ].filter(Boolean).join(' ');
+    return {name:r.name,country,place,path:r.path,domains:r.domains || [],website,fields,points,title,description,summary};
   };
 }

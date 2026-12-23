@@ -3,15 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>World University Map | Explore Universities Worldwide | UniMap</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/assets/main.css" />
+    <title>Interactive World University Map | UniMap</title>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div id="page-loader" role="status" aria-label="Loading UniMap">
+      <span class="loading-world" aria-hidden="true"></span>
+    </div>
+    <script>setTimeout(() => document.getElementById('page-loader')?.remove(), 1800)</script>
+    <noscript><style>#app { min-height: 0; height: auto } #page-loader { display: none } #page-loader ~ #app, #page-loader ~ #seo-content { visibility: visible }</style></noscript>
     <!--seo-content-->
     <div id="app">
-      <div class="map-preview" role="status" aria-label="Loading UniMap">
-        <div class="loading-world" aria-hidden="true"></div>
-      </div>
-      <noscript><style>.map-preview { display: none }</style><a href="/universities">Browse the university directory</a></noscript>
+      <noscript><a href="/universities">Browse the university directory</a></noscript>
     </div>
     <!--seo-after-map-->
     <script type="module" src="/src/main.js"></script>

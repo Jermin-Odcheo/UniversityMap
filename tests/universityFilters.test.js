@@ -12,6 +12,17 @@ const rows = JSON.parse(readFileSync(data, 'utf8')).map((raw, i) => enrichClient
 const defaults = rows.filter(u => u.institution_type === 'university' && u.dataSources.length);
 const ids = list => list.map(u => u.id).sort();
 
+test('unclassified directory entries remain opt-in and survive map links', () => {
+  const row = enrichClientRecord({ name:'Example', country:'Australia', alpha_two_code:'AU',
+    domains:['example.edu'], web_pages:['https://example.edu'] }, 0);
+  const view = useUniversityFilters(shallowRef([row]));
+  assert.equal(view.filteredUniversities.value.length, 0);
+  view.filters.institutionTypes = ['unclassified'];
+  const query = view.mapQuery.value;
+  view.applyMapQuery(query);
+  assert.equal(view.filteredUniversities.value[0].name, row.name);
+});
+
 test('NL resolves to the Dutch institution country regardless of Wikidata result order', async t => {
   const countries = JSON.parse(readFileSync(new URL('../scripts/cache/country-qids-cache.json', import.meta.url), 'utf8'));
   assert.equal(countries.NL, 'Q55');

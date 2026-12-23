@@ -2,6 +2,11 @@ import { getContinent, normalizeCountryName } from './continents.js';
 import { isValidLatLng } from './coordinateValidator.js';
 
 export const slugify = value => String(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Retain existing links for the historical SU dataset while displaying its corrected label.
+export function countrySlug(record) {
+  const code = record.alpha_two_code;
+  return slugify((code === 'SU' ? record.country : normalizeCountryName(record.country, code)) || code || 'unknown');
+}
 export const isWebsite = url => typeof url === 'string' && /^https?:\/\/[^\s<>"']+$/i.test(url);
 export const safeWebsite = record => (record.web_pages || []).find(isWebsite);
 export function profileEligible(record) {
@@ -22,7 +27,7 @@ export function buildCatalog(data, slugRegistry = {}) {
   // Preserve historic single-segment URLs only for unambiguous identities.
   for (const record of [...data].sort((a,b) => a.name.localeCompare(b.name) || JSON.stringify(a).localeCompare(JSON.stringify(b)))) {
     const country = normalizeCountryName(record.country, record.alpha_two_code);
-    const key = slugify(country);
+    const key = countrySlug(record);
     if (!key || !record.name || !/^[A-Z]{2}$/.test(record.alpha_two_code || '')) continue;
     if (!countries.has(key)) countries.set(key, { slug: key, name: country, continent: getContinent(record.alpha_two_code), records: [] });
     const entry = { ...record, normalizedCountry: country };

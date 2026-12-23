@@ -5,22 +5,25 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { inject, onMounted, ref } from 'vue';
 import { statisticsContent, statisticsTitle } from '../utils/statisticsContent.js';
 import { directorySources } from '../utils/directoryContent.js';
 import { buildCatalog } from '../utils/seoCatalog.js';
 
 const article = document.getElementById('seo-content');
 const content = ref(article?.querySelector('.geo-stats') ? article.innerHTML : '');
-onMounted(async () => {
+const waitForPage = inject('waitForPage');
+onMounted(() => waitForPage(loadContent()));
+
+async function loadContent() {
   article?.remove();
   if (content.value) return;
   document.title = statisticsTitle;
   try {
-    const { default: records } = await import('../data/universities_enriched.json');
+    const { default: records } = await import('virtual:unimap-catalog');
     content.value = statisticsContent(buildCatalog(records)) + directorySources;
   } catch {
     content.value = '<p>Unable to load statistics. <a href="/statistics">Try again</a>.</p>';
   }
-});
+}
 </script>

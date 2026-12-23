@@ -1,4 +1,3 @@
-import { profilePaths } from '../utils/profilePaths.js';
 import { isWebsite } from '../utils/seoCatalog.js';
 import { getContinent, normalizeCountryName } from '../utils/continents.js';
 import { isValidLatLng } from '../utils/coordinateValidator.js';
@@ -178,11 +177,20 @@ let cachedDatasetPromise = null;
 
 export async function loadEnrichedUniversities() {
   if (!cachedDatasetPromise) {
-    cachedDatasetPromise = import('../data/universities_enriched.json').then((mod) => {
+    cachedDatasetPromise = import('virtual:unimap-catalog').then(async (mod) => {
       const data = Array.isArray(mod.default) ? mod.default : mod;
       const overrides = loadLocalOverrides(data);
-      const paths = profilePaths(data);
-      return data.map((raw, index) => ({ ...enrichClientRecord(raw, index, overrides), profilePath: paths[index] }));
+      const results = [];
+      for (const [index, raw] of data.entries()) {
+        if (index && index % 2000 === 0) {
+          if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+          else await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        const item = enrichClientRecord(raw, index, overrides);
+        item.profilePath = raw.path;
+        results.push(item);
+      }
+      return results;
     });
   }
   return cachedDatasetPromise;

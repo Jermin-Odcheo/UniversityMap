@@ -7,7 +7,7 @@ export const directoryDescription = count => `Browse universities by continent o
 const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const link = (path, label) => `<a href="${escape(path)}">${escape(label)}</a>`;
 const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
-export const directorySources = `<section><h2>About the university data</h2><p>University names and listed official websites come from the <a href="https://github.com/Hipo/university-domains-list">HIPO University Domains List</a>. Location matches use <a href="https://www.wikidata.org/">Wikidata</a> and OpenStreetMap. Counts describe this dataset, which includes universities and other higher education institutions; they are not a complete national census or a ranking. Automated location matches may contain errors. Check the institution’s official website before making decisions.</p></section>`;
+export const directorySources = `<section><h2>About the university data</h2><p>UniMap combines records from the <a href="https://github.com/Hipo/university-domains-list">HIPO University Domains List</a> and <a href="https://www.wikidata.org/">Wikidata</a>. Some campus locations use OpenStreetMap. Counts cover universities and other higher education listings. They may include multiple records for one institution. Automated location matches may contain errors. Check the institution’s official website before making decisions.</p></section>`;
 const number = n => n.toLocaleString('en');
 const countryLink = c => link('/universities/' + c.slug, c.name);
 const largestDirectories = countries =>

@@ -3,7 +3,7 @@
     <div class="sheet">
       <header class="hero">
         <div>
-          <h1>Every university has a place on the map</h1>
+          <h1>About UniMap</h1>
           <p>UniMap is an open-source web application for discovering universities and higher education institutions across the globe. Search by name, city, country, region, or website domain, then explore clusters, map layers, and a density heatmap.</p>
           <nav>
             <a class="primary" href="/">Open Interactive Map</a>
@@ -48,7 +48,7 @@
         <div>
           <h2>Survey sources</h2>
           <p><a href="https://github.com/Hipo/university-domains-list" target="_blank" rel="noopener noreferrer">Hipo University Domains List</a>: university names, countries, and website domains.</p>
-          <p><a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>: entity matching, validated coordinates, and institution metadata.</p>
+          <p><a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>: entity matching, coordinates, and institution metadata.</p>
           <p><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> provides map tiles and optional campus locations via Overpass.</p>
           <small>Counts reflect this dataset rather than a complete census or ranking. Automated location matches may occasionally contain errors. Always verify details on the institution’s official website.</small>
         </div>
@@ -61,6 +61,7 @@
 
       <footer>
         <h2>Created by Jermin Odcheo</h2>
+        <div id="corrections"><h3>Contact and data corrections</h3><p>{{ corrections }}</p></div>
         <nav>
           <a :href="githubUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a :href="portfolioUrl" target="_blank" rel="noopener noreferrer">jermin-odcheo.me</a>
@@ -72,7 +73,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { aboutTitle, githubUrl, portfolioUrl, technologyList } from '../utils/aboutContent.js';
+import { aboutTitle, corrections, githubUrl, portfolioUrl, technologyList } from '../utils/aboutContent.js';
 
 const places = [
   { name: 'University of Oxford', lat: 51.75, lng: -1.25 },
@@ -135,6 +136,7 @@ const staticArticle = document.getElementById('seo-content');
 onMounted(() => {
   staticArticle?.remove();
   document.title = aboutTitle;
+  if (location.hash === '#corrections') document.getElementById('corrections')?.scrollIntoView();
 });
 </script>
 

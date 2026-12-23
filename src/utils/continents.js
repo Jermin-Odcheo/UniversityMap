@@ -28,7 +28,7 @@ export const ALPHA2_TO_CONTINENT = {
   TR: 'Asia', TW: 'Asia', UZ: 'Asia', VN: 'Asia', YE: 'Asia',
 
   // Europe
-  AD: 'Europe', AL: 'Europe', AT: 'Europe', AX: 'Europe', BA: 'Europe',
+  DD: 'Europe', AD: 'Europe', AL: 'Europe', AT: 'Europe', AX: 'Europe', BA: 'Europe',
   BE: 'Europe', BG: 'Europe', BY: 'Europe', CH: 'Europe', CY: 'Europe',
   CZ: 'Europe', DE: 'Europe', DK: 'Europe', EE: 'Europe', ES: 'Europe',
   FI: 'Europe', FO: 'Europe', FR: 'Europe', GB: 'Europe', GG: 'Europe',
@@ -87,6 +87,7 @@ export function getContinent(alphaTwoCode) {
 // Normalize Hipo country variants (e.g., "Viet Nam" vs "Vietnam") for display/grouping if needed
 // while preserving original `country` field on the record.
 export function normalizeCountryName(country, alphaTwoCode) {
+  if (alphaTwoCode === 'SU') return 'Former Soviet Union (historical records)';
   if (alphaTwoCode === 'VN') return 'Vietnam';
   return country;
 }

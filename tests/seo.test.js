@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, readdir } from 'node:fs/promises';
+import { records } from '../scripts/data/profile-data.js';
 import { buildCatalog } from '../src/utils/seoCatalog.js';
 import { productionServer } from '../scripts/serve.js';
 
-test('catalog excludes uncertain profiles, deduplicates institutions and ignores dataset ordering', async () => {
+test('legacy alias selection excludes uncertain matches and ignores dataset ordering', async () => {
   const raw = JSON.parse(await readFile('src/data/universities_enriched.json','utf8'));
   const a = buildCatalog(raw), b = buildCatalog([...raw].reverse());
   assert.equal(new Set(a.profiles.map(p=>p.wikidata_id || p.location.wikidataId)).size,a.profiles.length);
@@ -15,6 +16,22 @@ test('catalog excludes uncertain profiles, deduplicates institutions and ignores
   const renamed = {...p, name: 'A renamed university'};
   const withRegistry = buildCatalog([renamed], {[p.wikidata_id || p.location.wikidataId]:p.slug});
   assert.equal(withRegistry.profiles[0].slug,p.slug);
+});
+test('every client catalog entry opens its own generated profile', async () => {
+  const asset = (await readdir('dist/assets')).find(name => name.includes('unimap-catalog') && name.endsWith('.js'));
+  assert.ok(asset);
+  const chunk = await import('../dist/assets/'+asset);
+  const client = Object.values(chunk).find(Array.isArray);
+  const expected = records();
+  assert.equal(client.length, expected.length);
+  assert.equal(new Set(client.map(row => row.path)).size, expected.length);
+  const xml = await readFile('dist/sitemap.xml','utf8');
+  const paths = new Set([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>new URL(m[1]).pathname));
+  for (const [i,row] of client.entries()) {
+    assert.equal(row.name, expected[i].name);
+    assert.equal(row.path, expected[i].path);
+    assert.ok(paths.has(row.path),row.path);
+  }
 });
 test('built pages contain unique metadata, crawlable links, valid JSON-LD and canonical sitemap entries', async () => {
   const xml = await readFile('dist/sitemap.xml','utf8');
@@ -35,6 +52,12 @@ test('built pages contain unique metadata, crawlable links, valid JSON-LD and ca
   const titles = new Set(), descriptions = new Set();
   const files = new Set(urls.map(u=>new URL(u).pathname));
   const canonicalUrls = new Set(urls);
+  const redirects = JSON.parse(await readFile('dist/redirects.json','utf8'));
+  for (const [from,to] of Object.entries(redirects)) {
+    assert.ok(!files.has(from) && files.has(to), from);
+  }
+  assert.ok((await readFile('dist/robots.txt','utf8')).includes('Sitemap: '+manifest.origin+'/sitemap.xml'));
+  assert.ok((await readFile('dist/llms.txt','utf8')).includes(manifest.origin+'/universities'));
   for (const url of urls) {
     const path = new URL(url).pathname;
     const html = await readFile(path==='/'?'dist/index.html':`dist${path}/index.html`,'utf8');
@@ -50,13 +73,27 @@ test('built pages contain unique metadata, crawlable links, valid JSON-LD and ca
     for (const m of html.matchAll(/type="application\/ld\+json">(.*?)<\/script>/gs)) {
       const graph = JSON.parse(m[1])['@graph'];
       const crumbs = graph.find(node => node['@type'] === 'BreadcrumbList');
-      assert.ok(crumbs?.itemListElement.length, path);
-      for (const { item } of crumbs.itemListElement) {
+      const page = graph.find(node => node['@type'] === 'WebPage');
+      assert.equal(page.url, url);
+      assert.equal(page.description.includes('undefined'), false, path);
+      if (path !== '/') {
+        assert.ok(crumbs?.itemListElement.length >= 2, path);
+        assert.equal(page.breadcrumb['@id'], crumbs['@id']);
+        assert.equal(crumbs.itemListElement.at(-1).item, url);
+      } else assert.equal(crumbs, undefined);
+      const institution = graph.find(node => node['@type'] === 'CollegeOrUniversity');
+      if (institution) {
+        assert.equal(page.mainEntity['@id'], institution['@id']);
+        assert.ok(institution.geo.length && institution.geo.every(p => Math.abs(p.latitude)<=90 && Math.abs(p.longitude)<=180), path);
+      }
+      for (const { item } of crumbs?.itemListElement || []) {
         if (!canonicalUrls.has(item)) report(`Breadcrumb outside sitemap: ${item}`, path);
       }
     }
-    for (const m of html.matchAll(/href="(\/[^"#?]*)"/g)) {
-      if (m[1].startsWith('/assets/')) assets.add(m[1]);
+    assert.ok(html.includes('property="og:url" content="'+url+'"'), path);
+    assert.ok(html.includes('name="robots" content="index, follow"'), path);
+    for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)["?#]/g)) {
+      if (m[1].startsWith('/assets/') || m[1]==='/favicon.svg') assets.add(m[1]);
       else if (!files.has(m[1])) report(`Link outside sitemap: ${m[1]}`, path);
     }
   }
@@ -78,5 +115,17 @@ test('production HTTP preserves deep links, 404 status and query exclusion', asy
     const slash=await fetch(base+'/universities/australia/',{redirect:'manual'});
     assert.equal(slash.status,301);
     assert.equal(slash.headers.get('location'),'/universities/australia');
+    const [from,to] = Object.entries(JSON.parse(await readFile('dist/redirects.json','utf8')))[0];
+    const old = await fetch(base+from+'/index.html?ref=test',{redirect:'manual'});
+    assert.equal(old.status,301);
+    assert.equal(old.headers.get('location'),to+'?ref=test');
+    const missing = await fetch(base+'/universities/australia/nonexistent');
+    assert.equal(missing.status,404);
+    assert.doesNotMatch(await missing.text(), /<script type="module"/);
+    const compressed = await fetch(base+'/sitemap.xml',{headers:{'Accept-Encoding':'gzip'}});
+    assert.equal(compressed.headers.get('content-encoding'),'gzip');
+    assert.match(await compressed.text(), /<urlset/);
+    const plain = await fetch(base+'/sitemap.xml',{method:'HEAD',headers:{'Accept-Encoding':'gzip;q=0'}});
+    assert.equal(plain.headers.get('content-encoding'),null);
   } finally { await new Promise(r=>server.close(r)); }
 });

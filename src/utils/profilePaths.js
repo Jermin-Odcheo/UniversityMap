@@ -1,9 +1,8 @@
-import { slugify } from './seoCatalog.js';
-import { normalizeCountryName } from './continents.js';
+import { countrySlug, slugify } from './seoCatalog.js';
 
 export function profilePaths(records) {
   const paths = records.map(r => {
-    const country = slugify(normalizeCountryName(r.country, r.alpha_two_code) || r.alpha_two_code || 'unknown');
+    const country = countrySlug(r);
     return '/universities/' + country + '/' + (slugify(r.name).slice(0, 95) || 'institution');
   });
   const counts = new Map();

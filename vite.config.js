@@ -4,6 +4,24 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
   plugins: [vue(), {
+    name: 'unimap-client-catalog',
+    resolveId(id) {
+      if (id === 'virtual:unimap-catalog') return '\0' + id;
+    },
+    async load(id) {
+      if (id !== '\0virtual:unimap-catalog') return;
+      const { records } = await import('./scripts/data/profile-data.js');
+      for (const file of ['universities', 'universities_enriched']) {
+        this.addWatchFile(fileURLToPath(new URL('./src/data/' + file + '.json', import.meta.url)));
+      }
+      // Use the same collision resolution for search, map markers and static pages.
+      const rows = records().map(({ metadataLabel, normalizedCountry, ...row }) => {
+        if (row.wikidata_url === 'https://www.wikidata.org/wiki/'+row.wikidata_id) delete row.wikidata_url;
+        return row;
+      });
+      return 'export default JSON.parse(' + JSON.stringify(JSON.stringify(rows, (_, value) => value ?? undefined)) + ')';
+    }
+  }, {
     name: 'unimap-profile-preview',
     apply: 'serve',
     async transformIndexHtml(html, { path, originalUrl }) {

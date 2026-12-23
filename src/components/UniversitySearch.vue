@@ -30,7 +30,7 @@
 
     <!-- Instant Autocomplete Suggestions -->
     <div
-      v-if="dropdownOpen && modelValue.trim().length >= 2"
+      v-if="!loading && dropdownOpen && modelValue.trim().length >= 2"
       class="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
     >
       <div
@@ -78,6 +78,7 @@ import { nextTick, watch, computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Search, X } from 'lucide-vue-next';
 
 const props = defineProps({
+  loading: Boolean,
   modelValue: { type: String, default: '' },
   results: { type: Array, default: () => [] },
   placeholder: {

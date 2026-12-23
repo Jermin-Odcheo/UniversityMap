@@ -1,10 +1,10 @@
 # Uni-Map: Interactive World Map of Universities
 
-**[Uni-Map](https://uni-map.dev/)** is an open-source web app for finding universities and higher education institutions anywhere in the world on an interactive map. Search by university name, city, country, region or website domain, filter the results, and switch between standard, satellite and heatmap views.
+**[Uni-Map](https://www.uni-map.dev/)** is an open-source web app for finding universities and higher education institutions anywhere in the world on an interactive map. Search by university name, city, country, region or website domain, filter the results, and switch between standard, satellite and heatmap views.
 
 It is built with Vue 3, Vite, Leaflet and OpenStreetMap. The enrichment pipeline matches Wikidata institutions with the open [Hipo University Domains List](https://github.com/Hipo/university-domains-list).
 
-**Live site: [uni-map.dev](https://uni-map.dev/)**
+**Live site: [uni-map.dev](https://www.uni-map.dev/)**
 
 ## Contents
 
@@ -50,8 +50,8 @@ build writes real HTML, schema, a sitemap and a small embedded profile payload.
 Use `npm start` after building to test directory pagination and canonical URLs.
 Historic `/university/{slug}` pages forward to the new paths. The old eligibility
 rules now apply only to these aliases. Duplicate slugs use domain suffixes.
-Country totals count listings, including aliases. The global map keeps its
-original data. Profile maps withhold uncertain matches and can have different
+Country totals count listings, including aliases. The map and directory use the same profile paths. HIPO-only rows without a type
+are available under Unclassified listings. The default map still filters to universities. Profile maps withhold uncertain matches and can have different
 points when the old match identifies another institution.
 
 Builds use the local datasets and require no API access. Run `npm run data:refresh`
@@ -152,7 +152,7 @@ The layer picker uses [MapTiler raster maps](https://docs.maptiler.com/cloud/api
 
 ## SEO and static pages
 
-Production SEO for [uni-map.dev](https://uni-map.dev/) uses build-time HTML generation without replacing the Vue map. See [SEO-AUDIT.md](SEO-AUDIT.md) for routes, eligibility, deployment and 404 rules, verification results, remaining performance work, and Search Console and GA4 setup.
+Production SEO for [uni-map.dev](https://www.uni-map.dev/) uses build-time HTML generation without replacing the Vue map. See [SEO-AUDIT.md](SEO-AUDIT.md) for routes, eligibility, deployment and 404 rules, verification results, remaining performance work, and Search Console and GA4 setup.
 
 After refreshing the data, run:
 

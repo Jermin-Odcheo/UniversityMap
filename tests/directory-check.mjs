@@ -74,12 +74,43 @@ try {
     assert.equal(url.origin, origin);
     await send('Page.navigate', { url: url.href });
     await waitFor(() => evaluate('location.href === ' + JSON.stringify(url.href) +
+      ' && !document.getElementById("page-loader")' +
+      ' && getComputedStyle(document.getElementById("app")).visibility === "visible"' +
       ' && !!document.querySelector(' + JSON.stringify(selector) + ')'), path);
   }
   await send('Runtime.enable');
   await send('Network.enable');
+  // Hold the static shell on screen before Vue can mount.
+  await send('Network.setBlockedURLs', { urls: ['https://*', '*.js'] });
+  await send('Page.navigate', { url: origin + '/universities' });
+  await waitFor(() => evaluate(`document.getElementById('seo-content') &&
+    getComputedStyle(document.getElementById('page-loader')).position === 'fixed' &&
+    getComputedStyle(document.getElementById('seo-content')).visibility === 'hidden' &&
+    getComputedStyle(document.getElementById('app')).visibility === 'hidden'`), 'loading screen');
+  await waitFor(() => evaluate(`!document.getElementById('page-loader') &&
+    getComputedStyle(document.querySelector('#seo-content h1')).visibility === 'visible'`), 'fallback without JS bundle');
   await send('Network.setBlockedURLs', { urls: ['https://*'] });
-  // About defers Vue mounting until the app container approaches the viewport.
+  await send('Emulation.setDeviceMetricsOverride', {width: 360, height: 800, deviceScaleFactor: 2, mobile: true});
+  for (const [path, selector] of [
+    ['/about#corrections', '#app #corrections'],
+    ['/statistics', '#app .geo-stats'],
+    ['/universities', '.directory-tools input'],
+    ['/universities/united-kingdom/university-of-oxford', '#app .profile']
+  ]) {
+    await visit(path, selector);
+    assert.equal(await evaluate('document.querySelectorAll("h1").length'), 1, path);
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'mobile overflow at ' + path);
+    assert.ok(await evaluate(`!performance.getEntriesByType('resource').some(r => r.name.includes('unimap-catalog'))`), path);
+  }
+  await evaluate("document.querySelector('#campuses').scrollIntoView()");
+  await waitFor(() => evaluate("!!document.querySelector('#campuses .leaflet-container')"), 'lazy campus map');
+  console.log('Mobile layout and deferred catalog checks passed');
+  for (const path of ['/', '/universities/netherlands']) {
+    await visit(path, '.leaflet-container');
+    assert.equal(await evaluate('document.querySelectorAll("h1").length'), 1, path);
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), 'mobile overflow at ' + path);
+  }
+  await send('Emulation.clearDeviceMetricsOverride');
   await visit('/about#app', '#app .hero');
   assert.ok(await evaluate(`document.querySelector('#app').innerText.includes(${JSON.stringify(technologyList)})`));
   await visit('/statistics', '#app .geo-stats');

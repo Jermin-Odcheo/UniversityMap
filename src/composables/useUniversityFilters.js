@@ -22,7 +22,8 @@ export const DEFAULT_DATA_SOURCES = ['wikidata', 'hipo'];
 
 export const INSTITUTION_TYPE_OPTIONS = [
   { value: 'university', label: 'University' },
-  { value: 'higher_education', label: 'Higher Education' }
+  { value: 'higher_education', label: 'Higher Education' },
+  { value: 'unclassified', label: 'Unclassified listings' }
 ];
 
 export const DATA_SOURCE_OPTIONS = [
@@ -48,10 +49,7 @@ const labels = {
   website: 'Website', completeness: 'Metadata'
 };
 
-const typeLabelMap = {
-  university: 'University',
-  higher_education: 'Higher Education'
-};
+const typeLabelMap = Object.fromEntries(INSTITUTION_TYPE_OPTIONS.map(({value,label}) => [value,label]));
 
 const sourceLabelMap = {
   wikidata: 'Wikidata',
@@ -94,10 +92,9 @@ export function useUniversityFilters(universities) {
 
   // Faceted counts for Institution Type and Data Source checkboxes
   const institutionTypeCounts = computed(() => {
-    const counts = { university: 0, higher_education: 0 };
+    const counts = { university: 0, higher_education: 0, unclassified: 0 };
     for (const row of index.value) {
-      if (row.u.institution_type === 'university') counts.university++;
-      else if (row.u.institution_type === 'higher_education') counts.higher_education++;
+      if (Object.hasOwn(counts, row.u.institution_type)) counts[row.u.institution_type]++;
     }
     return counts;
   });
@@ -225,7 +222,7 @@ export function useUniversityFilters(universities) {
     if (typeof query.institutionTypes === 'string') {
       filters.institutionTypes = query.institutionTypes
         .split(',')
-        .filter(v => ['university', 'higher_education'].includes(v));
+        .filter(v => Object.hasOwn(typeLabelMap, v));
     }
     if (typeof query.dataSources === 'string') {
       filters.dataSources = query.dataSources

@@ -42,6 +42,7 @@ export function statisticsContent({ countries }) {
   return `<div class="geo-stats">
     <h1>World university statistics</h1>
     <p>Compare the geographic distribution of universities in UniMap’s ${countries.length} country and territory directories. Select a place to open its directory and map.</p>
+    <p>UniMap lists ${format(total)} records worldwide. Of these, ${format(mapped)} have coordinates (${coverage}%).</p>
     <div class="geo-grid">
       <section class="geo-panel">
         <h2>Universities by continent</h2>${legend}
@@ -61,6 +62,6 @@ export function statisticsContent({ countries }) {
       ${legend}${groups}
     </section>
     <h2>How the figures are calculated</h2>
-    <p>Each institution counts once per directory after combining records with the same Wikidata ID or, when no ID is available, the same name. Only listings with valid coordinates count as mapped. The world map also includes records from places without a published directory, so its totals can differ.</p>
+    <p>Each source record counts as one listing. An institution can have multiple listings. A listing counts as mapped when it has valid latitude and longitude values. Historical records without a single continent are included in worldwide totals only. Coverage varies by region.</p>
   </div>`;
 }

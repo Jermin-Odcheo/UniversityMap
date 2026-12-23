@@ -1,11 +1,15 @@
 <script setup>
-import { ref, onMounted, defineAsyncComponent } from 'vue';
+import { defineAsyncComponent, ref, onMounted, onBeforeUnmount } from 'vue';
 import { ArrowUpRight, MapPin, Landmark, CalendarDays, GraduationCap, ChartColumn, BookOpen, Trophy, History, ChevronRight, Globe2 } from 'lucide-vue-next';
 import NotFound from './NotFound.vue';
 
 defineProps({ isDark: Boolean });
 const UniversityMap = defineAsyncComponent(() => import('../components/UniversityMap.vue'));
 const map = ref(null);
+const mapContainer = ref(null);
+const showMap = ref(false);
+let observer;
+onBeforeUnmount(() => observer?.disconnect());
 const logoFailed = ref(false);
 const p = JSON.parse(document.getElementById('profile-data')?.textContent || 'null');
 const f = p?.fields || {};
@@ -36,6 +40,14 @@ onMounted(() => {
   if (!p) return;
   document.getElementById('seo-content')?.remove();
   document.title = p.title;
+  if (mapContainer.value && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      showMap.value = true;
+      observer.disconnect();
+    }, { rootMargin: '500px' });
+    observer.observe(mapContainer.value);
+  } else showMap.value = true;
   if (location.hash) document.getElementById(active.value)?.scrollIntoView();
 });
 </script>
@@ -51,10 +63,10 @@ onMounted(() => {
       </nav>
 
       <header class="hero">
-        <img v-if="f.cover" :src="f.cover.value" :alt="p.name + ' campus photograph'" fetchpriority="high" class="cover" @error="$event.target.hidden = true">
+        <img v-if="f.cover" :src="f.cover.value" :alt="p.name + ' campus photograph'" fetchpriority="high" decoding="async" class="cover" @error="$event.target.hidden = true">
         <div class="identity">
           <div class="logo">
-            <img v-if="f.logo && !logoFailed" :src="f.logo.value" :alt="p.name + ' logo'" @error="logoFailed = true">
+            <img v-if="f.logo && !logoFailed" :src="f.logo.value" width="64" height="64" decoding="async" :alt="p.name + ' logo'" @error="logoFailed = true">
             <Landmark v-else class="logo-icon" />
           </div>
           <h1>{{ p.name }}</h1>
@@ -78,7 +90,7 @@ onMounted(() => {
           <section id="overview" class="card">
             <h2>Overview</h2>
             <p v-if="f.description" class="cap">{{ f.description.value }}</p>
-            <p v-else>{{ p.name }} · {{ p.place }}</p>
+            <p v-else>{{ p.summary }}</p>
             <a v-if="p.website" :href="p.website" class="site"><Globe2 />{{ p.website.replace(/^https?:\/\//, '').replace(/\/$/, '') }}</a>
             <p v-if="!stats.length" class="note">Student statistics · Data unavailable</p>
           </section>
@@ -103,11 +115,11 @@ onMounted(() => {
 
           <section v-if="campuses.length" id="campuses" class="card">
             <h2>Location and campuses</h2>
-            <div class="map" role="region" :aria-label="p.name + ' location map'">
-              <UniversityMap ref="map" :is-dark="isDark" :universities="campuses" fit-trigger-key="campuses" />
+            <div ref="mapContainer" class="map" role="region" :aria-label="p.name + ' location map'">
+              <UniversityMap v-if="showMap" ref="map" :is-dark="isDark" :universities="campuses" fit-trigger-key="campuses" />
             </div>
             <div v-for="c in campuses" :key="c.id" class="campus">
-              <button type="button" @click="map?.focusUniversity(c)"><MapPin />{{ c.name }}</button>
+              <button type="button" :disabled="!map" @click="map?.focusUniversity(c)"><MapPin />{{ c.name }}</button>
               <p v-if="c.location.address">{{ c.location.address }} <a v-if="c.location.addressUrl" :href="c.location.addressUrl">OpenStreetMap</a></p>
               <p class="muted">
                 <a :href="'https://www.openstreetmap.org/?mlat=' + c.location.latitude + '&mlon=' + c.location.longitude + '#map=16/' + c.location.latitude + '/' + c.location.longitude">
@@ -164,7 +176,8 @@ onMounted(() => {
           </section>
           <section id="sources" class="card sources">
             <h2>Sources and credits</h2>
-            <a href="https://github.com/Hipo/university-domains-list">HIPO University Domains List</a>
+            <p><a href="/about#corrections">How to report a correction</a></p>
+            <a v-if="p.domains.length" href="https://github.com/Hipo/university-domains-list">HIPO University Domains List</a>
             <p v-for="s in sources" :key="s.url"><a :href="s.url">{{ s.source }}{{ s.url.includes('#') ? ' · ' + s.url.split('#')[1] : '' }}</a>
               <small v-if="s.retrieved" class="muted">Retrieved {{ s.retrieved.slice(0, 10) }}</small>
             </p>
