@@ -30,7 +30,7 @@
 
     <!-- Instant Autocomplete Suggestions -->
     <div
-      v-if="dropdownOpen && modelValue.trim().length >= 2"
+      v-if="!loading && dropdownOpen && modelValue.trim().length >= 2"
       class="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900"
     >
       <div
@@ -59,7 +59,7 @@
           </span>
           <span class="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400">
             <span>{{ uni.location.city ? `${uni.location.city}, ` : '' }}{{ uni.normalizedCountry }}</span>
-            <span v-if="uni.domains[0]" class="text-slate-400 dark:text-slate-500">· {{ uni.domains[0] }}</span>
+            <span v-if="uni.domains?.[0]" class="text-slate-400 dark:text-slate-500">· {{ uni.domains[0] }}</span>
           </span>
         </span>
         <span
@@ -78,6 +78,7 @@ import { nextTick, watch, computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Search, X } from 'lucide-vue-next';
 
 const props = defineProps({
+  loading: Boolean,
   modelValue: { type: String, default: '' },
   results: { type: Array, default: () => [] },
   placeholder: {

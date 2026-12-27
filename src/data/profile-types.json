@@ -1,0 +1,394 @@
+{
+  "Q3918": {
+    "name": "university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q23002039": {
+    "name": "public educational institution of the United States",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q875538": {
+    "name": "public university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q902104": {
+    "name": "private university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q23002054": {
+    "name": "private not-for-profit educational institution",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1336920": {
+    "name": "community college",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q38723": {
+    "name": "higher education institution",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q2385804": {
+    "name": "educational institution",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q189004": {
+    "name": "college",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q4671277": {
+    "name": "academic institution",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q31855": {
+    "name": "research institute",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q3914": {
+    "name": "school",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1371037": {
+    "name": "university of technology",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q7603893": {
+    "name": "state public university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1743327": {
+    "name": "church college",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1365560": {
+    "name": "university of applied sciences",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q15936437": {
+    "name": "research university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q62078547": {
+    "name": "public research university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q23002037": {
+    "name": "public educational institution",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1620945": {
+    "name": "historically black college or university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1663017": {
+    "name": "engineering school",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1377182": {
+    "name": "liberal arts college",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q615150": {
+    "name": "land-grant university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q98658352": {
+    "name": "higher education institution directly under Ministry of Education of the People’s Republic of China",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q23002042": {
+    "name": "private educational institution",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q265662": {
+    "name": "national university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1143635": {
+    "name": "business school",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q3551775": {
+    "name": "university in France",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q557206": {
+    "name": "Catholic university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q494230": {
+    "name": "medical school",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q47531586": {
+    "name": "Institute of National Importance",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q6540832": {
+    "name": "liberal arts college in the United States",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q20925702": {
+    "name": "Colleges That Change Lives",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q16077796": {
+    "name": "vice-ministerial level university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q383092": {
+    "name": "art academy",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1321960": {
+    "name": "law school",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q1767829": {
+    "name": "comprehensive university",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q3660535": {
+    "name": "women's college",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q845392": {
+    "name": "polytechnic",
+    "retrieved": "2026-12-14T13:41:20.910Z"
+  },
+  "Q23002052": {
+    "name": "private for-profit educational institution",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q1664720": {
+    "name": "institute",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q110225820": {
+    "name": "Jesuit university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q11946645": {
+    "name": "university institute",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q3351682": {
+    "name": "central university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q1916585": {
+    "name": "medical university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q108935461": {
+    "name": "Czech research institution",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q7840326": {
+    "name": "tribal colleges and universities",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q2120466": {
+    "name": "pontifical university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q131389368": {
+    "name": "state private university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q123602198": {
+    "name": "former university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q141498944": {
+    "name": "university of engineering and technology",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q162633": {
+    "name": "academy",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q10875128": {
+    "name": "ministry-owned university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q3520135": {
+    "name": "deemed university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q2143781": {
+    "name": "drama school",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q11057861": {
+    "name": "autonomous university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q20857129": {
+    "name": "university system",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q3889692": {
+    "name": "college of music",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q5028741": {
+    "name": "campus university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q6082807": {
+    "name": "Islamic university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q121614922": {
+    "name": "Moroccan public institution",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q2120173": {
+    "name": "school of education",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q3551519": {
+    "name": "university in Quebec",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q917182": {
+    "name": "military academy",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q108403040": {
+    "name": "university in Ontario",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q21822439": {
+    "name": "further education college",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q28521933": {
+    "name": "agricultural school",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q141806828": {
+    "name": "Chinese medical university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q115427560": {
+    "name": "University of Excellence",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q867738": {
+    "name": "Christian school",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q20820271": {
+    "name": "graduate school",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q1407393": {
+    "name": "distance education university",
+    "retrieved": "2026-12-14T13:41:21.809Z"
+  },
+  "Q10829188": {
+    "name": "international university",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q1971849": {
+    "name": "religious school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q4315006": {
+    "name": "national research university",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q15850083": {
+    "name": "University of applied sciences (Switzerland)",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q380093": {
+    "name": "film school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q1935049": {
+    "name": "military school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q15407956": {
+    "name": "university college",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q19152599": {
+    "name": "university of applied sciences",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q59419153": {
+    "name": "technical school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q897403": {
+    "name": "language school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q17028020": {
+    "name": "vocational university",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q576603": {
+    "name": "Bible college",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q1715155": {
+    "name": "maritime college",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q322563": {
+    "name": "vocational school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q137380755": {
+    "name": "maritime university",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q1188663": {
+    "name": "colonial colleges",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q627006": {
+    "name": "normal school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q1244442": {
+    "name": "school building",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q479716": {
+    "name": "university press",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q10273077": {
+    "name": "architecture school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q12420428": {
+    "name": "agricultural college",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q1499580": {
+    "name": "sports higher education institution",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q11501434": {
+    "name": "university in postwar Japan",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q9826": {
+    "name": "high school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q62079009": {
+    "name": "constituent college",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  },
+  "Q7692354": {
+    "name": "technical school",
+    "retrieved": "2026-12-14T13:41:22.891Z"
+  }
+}

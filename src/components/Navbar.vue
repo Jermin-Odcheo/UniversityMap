@@ -96,7 +96,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { BarChart3, Compass, Map as MapIcon, Menu, Moon, Sun, X } from 'lucide-vue-next';
+import { BarChart3, Compass, Info, Map as MapIcon, Menu, Moon, Sun, X } from 'lucide-vue-next';
 
 defineProps({
   isDark: { type: Boolean, default: false },
@@ -115,6 +115,7 @@ const navItems = [
   { to: '/', label: 'Interactive Map', icon: MapIcon },
   { to: '/universities', label: 'University Directory', icon: Compass },
   { to: '/statistics', label: 'Statistics', icon: BarChart3 },
+  { to: '/about', label: 'About', icon: Info },
 ];
 
 function isActive(path) {

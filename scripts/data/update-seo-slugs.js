@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { buildCatalog } from '../src/utils/seoCatalog.js';
+import { buildCatalog } from '../../src/utils/seoCatalog.js';
 const file = 'src/data/university-seo-slugs.json';
 const registry = JSON.parse(await readFile(file,'utf8').catch(()=>'{}'));
 const data = JSON.parse(await readFile('src/data/universities_enriched.json','utf8'));

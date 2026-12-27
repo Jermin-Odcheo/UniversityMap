@@ -1,0 +1,30 @@
+[
+  {
+    "wikidata": "Q34433",
+    "domain": "ox.ac.uk",
+    "source": "University of Oxford",
+    "url": "https://www.ox.ac.uk/about/the-university/facts-and-figures/student-numbers?lang=en",
+    "year": 2025,
+    "retrieved": "2026-12-14",
+    "note": "Fully enrolled students on 1 December, rounded to the nearest five. The separate nationality table uses a different total.",
+    "values": {
+      "students": 26800,
+      "undergraduate": 12460,
+      "postgraduate": 13755
+    }
+  },
+  {
+    "wikidata": "Q180865",
+    "domain": "utoronto.ca",
+    "source": "University of Toronto",
+    "year": 2025,
+    "retrieved": "2026-12-14",
+    "url": "https://governingcouncil.utoronto.ca/system/files/agenda-items/20250306_AB_03.pdf#page=33",
+    "note": "Fall headcount for the 2024-25 academic year, Schedule 1. Includes all three campuses and the Toronto School of Theology.",
+    "values": {
+      "students": 102431,
+      "undergraduate": 80573,
+      "postgraduate": 21858
+    }
+  }
+]

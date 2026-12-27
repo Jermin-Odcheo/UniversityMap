@@ -1,6 +1,6 @@
 /**
  * Normalization and similarity scoring for matching Hipo university records
- * against Wikidata and OpenStreetMap institution entries.
+ * against Wikidata institution entries.
  */
 
 export function extractHost(urlOrDomain) {
@@ -109,43 +109,234 @@ export function nameMatchScore(a, b) {
 }
 
 /**
- * Scores a candidate institution (from Wikidata or OSM) against a Hipo university record.
- * Returns { matched, confidence, method, score }.
+ * Builds fast Map-based lookup indexes over the Hipo university dataset
+ * so Wikidata-primary matching avoids O(N*M) full scans.
  */
-export function scoreCandidateMatch(university, candidate) {
-  const uniHosts = getUniversityHosts(university);
-  const uniBaseDomains = new Set(uniHosts.map(getRegisteredBaseDomain).filter(Boolean));
-  const candHost = extractHost(candidate.website);
-  const candBase = getRegisteredBaseDomain(candHost);
+export function buildHipoIndexes(hipoRecords) {
+  const byHost = new Map();
+  const byBaseDomain = new Map();
+  const byExactNameCountry = new Map();
+  const byNormNameCountry = new Map();
+  const byCountryToken = new Map();
 
-  const exactHostMatch = Boolean(candHost && uniHosts.includes(candHost));
-  const baseDomainMatch = Boolean(candBase && uniBaseDomains.has(candBase));
+  const pushToMap = (map, key, value) => {
+    if (!key) return;
+    let list = map.get(key);
+    if (!list) {
+      list = [];
+      map.set(key, list);
+    }
+    list.push(value);
+  };
 
-  const namesToCompare = [candidate.name, ...(candidate.altNames || [])].filter(Boolean);
-  let bestNameScore = 0;
-  for (const n of namesToCompare) {
-    const s = nameMatchScore(university.name, n);
-    if (s > bestNameScore) bestNameScore = s;
+  for (let i = 0; i < hipoRecords.length; i++) {
+    const rec = hipoRecords[i];
+    const cc = String(rec.alpha_two_code || '').toUpperCase();
+    const rawName = String(rec.name || '').trim();
+    const normName = normalizeName(rawName);
+    const entry = {
+      index: i,
+      record: rec,
+      cc,
+      rawNameLower: rawName.toLowerCase(),
+      normName,
+      tokens: tokenizeInstitutionName(rawName),
+      hosts: getUniversityHosts(rec)
+    };
+
+    for (const host of entry.hosts) {
+      pushToMap(byHost, host, entry);
+      const base = getRegisteredBaseDomain(host);
+      if (base) pushToMap(byBaseDomain, base, entry);
+    }
+
+    if (cc && entry.rawNameLower) {
+      pushToMap(byExactNameCountry, `${cc}::${entry.rawNameLower}`, entry);
+    }
+    if (cc && normName) {
+      pushToMap(byNormNameCountry, `${cc}::${normName}`, entry);
+    }
+    if (cc && entry.tokens.length > 0) {
+      // Index by distinctive tokens (up to 4) for fast same-country fuzzy lookup
+      const seen = new Set();
+      for (const tok of entry.tokens) {
+        if (tok.length < 3 || seen.has(tok)) continue;
+        seen.add(tok);
+        pushToMap(byCountryToken, `${cc}::${tok}`, entry);
+        if (seen.size >= 4) break;
+      }
+    }
   }
 
-  if (exactHostMatch && bestNameScore >= 0.45) {
-    return { matched: true, confidence: 'high', method: 'domain+name', score: 0.98 };
+  return {
+    byHost,
+    byBaseDomain,
+    byExactNameCountry,
+    byNormNameCountry,
+    byCountryToken,
+    totalHipo: hipoRecords.length
+  };
+}
+
+function pickBestCountryCandidate(list, cc) {
+  if (!list || list.length === 0) return null;
+  if (cc) {
+    const sameCountry = list.filter((e) => e.cc === cc);
+    if (sameCountry.length > 0) return sameCountry[0];
   }
-  if (exactHostMatch) {
-    return { matched: true, confidence: 'high', method: 'domain', score: 0.92 };
+  return list.length === 1 ? list[0] : null;
+}
+
+/**
+ * Matches a Wikidata university record against pre-built Hipo Map indexes.
+ * Priority:
+ *   1. Official website domains (Wikidata P856)
+ *   2. Exact university name and country code
+ *   3. Normalised university name and country code
+ *   4. Alternative university names and aliases
+ *   5. High-confidence fuzzy matching within the same country
+ */
+export function matchWikidataToHipo(wikidataRecord, hipoIndexes) {
+  const cc = String(wikidataRecord?.alpha_two_code || '').toUpperCase();
+  const primaryName = String(wikidataRecord?.name || '').trim();
+  const altNames = Array.isArray(wikidataRecord?.altNames) ? wikidataRecord.altNames : [];
+  const websites = Array.isArray(wikidataRecord?.websites) ? wikidataRecord.websites : [];
+
+  const wdHosts = [...new Set(websites.map(extractHost).filter(Boolean))];
+
+  // 1. Official website domain match (P856)
+  for (const host of wdHosts) {
+    const exactList = hipoIndexes.byHost.get(host);
+    if (exactList?.length) {
+      const picked = pickBestCountryCandidate(exactList, cc);
+      if (picked) {
+        return {
+          matched: true,
+          matchMethod: 'domain',
+          confidence: picked.cc === cc ? 0.99 : 0.95,
+          hipoIndex: picked.index,
+          hipoRecord: picked.record
+        };
+      }
+    }
   }
-  if (baseDomainMatch && bestNameScore >= 0.55) {
-    return { matched: true, confidence: 'high', method: 'base-domain+name', score: 0.9 };
-  }
-  if (bestNameScore >= 0.88) {
-    return { matched: true, confidence: 'high', method: 'exact-name', score: bestNameScore };
-  }
-  if (bestNameScore >= 0.72) {
-    return { matched: true, confidence: 'medium', method: 'fuzzy-name', score: bestNameScore };
-  }
-  if (baseDomainMatch && bestNameScore >= 0.3) {
-    return { matched: true, confidence: 'medium', method: 'base-domain', score: 0.68 };
+  for (const host of wdHosts) {
+    const base = getRegisteredBaseDomain(host);
+    if (!base) continue;
+    const baseList = hipoIndexes.byBaseDomain.get(base);
+    if (baseList?.length) {
+      const sameCountry = cc ? baseList.filter((e) => e.cc === cc) : baseList;
+      if (sameCountry.length === 1) {
+        const picked = sameCountry[0];
+        const nameScore = primaryName ? nameMatchScore(primaryName, picked.record.name) : 0;
+        if (nameScore >= 0.45) {
+          return {
+            matched: true,
+            matchMethod: 'base_domain',
+            confidence: Number(Math.max(0.9, nameScore).toFixed(2)),
+            hipoIndex: picked.index,
+            hipoRecord: picked.record
+          };
+        }
+      }
+    }
   }
 
-  return { matched: false, confidence: 'low', method: 'none', score: bestNameScore };
+  // 2. Exact university name and country code
+  if (cc && primaryName) {
+    const exact = hipoIndexes.byExactNameCountry.get(`${cc}::${primaryName.toLowerCase()}`);
+    if (exact?.length) {
+      return {
+        matched: true,
+        matchMethod: 'exact_name_country',
+        confidence: 1.0,
+        hipoIndex: exact[0].index,
+        hipoRecord: exact[0].record
+      };
+    }
+  }
+
+  // 3. Normalized university name and country code
+  const normPrimary = normalizeName(primaryName);
+  if (cc && normPrimary) {
+    const normList = hipoIndexes.byNormNameCountry.get(`${cc}::${normPrimary}`);
+    if (normList?.length) {
+      return {
+        matched: true,
+        matchMethod: 'normalized_name_country',
+        confidence: 0.95,
+        hipoIndex: normList[0].index,
+        hipoRecord: normList[0].record
+      };
+    }
+  }
+
+  // 4. Alternative university names and aliases (same country)
+  if (cc && altNames.length > 0) {
+    for (const alt of altNames) {
+      if (!alt || alt === primaryName) continue;
+      const normAlt = normalizeName(alt);
+      if (!normAlt || normAlt === normPrimary) continue;
+      const altList = hipoIndexes.byNormNameCountry.get(`${cc}::${normAlt}`);
+      if (altList?.length) {
+        return {
+          matched: true,
+          matchMethod: 'alias_name_country',
+          confidence: 0.9,
+          hipoIndex: altList[0].index,
+          hipoRecord: altList[0].record
+        };
+      }
+    }
+  }
+
+  // 5. High-confidence fuzzy matching within the same country (token-bucketed)
+  if (cc && normPrimary) {
+    const allNames = [primaryName, ...altNames].filter(Boolean);
+    const candidateMap = new Map();
+    for (const nm of allNames) {
+      const tokens = tokenizeInstitutionName(nm);
+      for (const tok of tokens) {
+        if (tok.length < 3) continue;
+        const bucket = hipoIndexes.byCountryToken.get(`${cc}::${tok}`);
+        if (!bucket || bucket.length > 250) continue; // skip overly generic tokens like "university"
+        for (const entry of bucket) {
+          if (!candidateMap.has(entry.index)) candidateMap.set(entry.index, entry);
+        }
+      }
+    }
+
+    let bestEntry = null;
+    let bestScore = 0;
+    for (const entry of candidateMap.values()) {
+      let score = 0;
+      for (const nm of allNames) {
+        const s = nameMatchScore(nm, entry.record.name);
+        if (s > score) score = s;
+        if (score >= 1) break;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestEntry = entry;
+      }
+    }
+
+    if (bestEntry && bestScore >= 0.88) {
+      return {
+        matched: true,
+        matchMethod: 'fuzzy_name_country',
+        confidence: Number(bestScore.toFixed(2)),
+        hipoIndex: bestEntry.index,
+        hipoRecord: bestEntry.record
+      };
+    }
+  }
+
+  return {
+    matched: false,
+    matchMethod: null,
+    confidence: null,
+    hipoIndex: null,
+    hipoRecord: null
+  };
 }
